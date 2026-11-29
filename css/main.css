@@ -1385,7 +1385,7 @@ pre code {
   vertical-align: middle;
 }
 .links-of-author a::before {
-  background: #0f66ff;
+  background: #ccff86;
   display: inline-block;
   margin-right: 3px;
   transform: translateY(-2px);
@@ -3151,19 +3151,12 @@ header.header {
   gap: 2px;
   padding: 2px;
   position: absolute;
-  right: calc(50% - 350px);
+  right: 0;
   top: 24px;
   z-index: 3;
 }
-@media (min-width: 1200px) {
-  .lang-switch {
-    right: calc(50% - 400px);
-  }
-}
-@media (min-width: 1600px) {
-  .lang-switch {
-    right: calc(50% - 450px);
-  }
+header.header {
+  position: relative;
 }
 @media (prefers-reduced-motion: reduce) {
   .lang-switch {
