@@ -52,7 +52,7 @@
 
 
 
-
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2026/11/10/%E5%86%8D%E8%A7%81%EF%BC%8C%E6%89%80%E6%9C%89%E4%B8%AD%E7%AD%89%E6%99%BA%E5%8A%9B%E5%B7%A5%E4%BD%9C/">
   <noscript>
     <link rel="stylesheet" href="/css/noscript.css">
   </noscript>
@@ -97,7 +97,7 @@
 
 
 
-
+<div class="lang-switch" role="group" aria-label="Language"><span class="lang-switch-item is-current" aria-current="true" title="中文">中</span><a class="lang-switch-item" href="/en/" hreflang="en" title="English">EN</a></div>
 </header>
         
   
@@ -351,7 +351,20 @@
 
 
 
-
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
 
 </body>
 </html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.0.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicont.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha256-5eIC48iZUHmSlSUz9XtjRyK2mzQkHScZY1WdMaoz74E=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"ryanyang.cn","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.21.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":true,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="If all you remember about a picture is roughly what’s in it, but not its filename, how do you find it again? That’s the problem I built PicIndex for. The idea isn’t complicated: use a multimodal embed">
+<meta property="og:type" content="article">
+<meta property="og:title" content="I Added Vectors to My Image Search, Then Found It Wasn&#39;t Enough">
+<meta property="og:url" content="https://ryanyang.cn/en/2025/06/14/adding-vectors-to-image-search/index.html">
+<meta property="og:site_name" content="Low Gravity">
+<meta property="og:description" content="If all you remember about a picture is roughly what’s in it, but not its filename, how do you find it again? That’s the problem I built PicIndex for. The idea isn’t complicated: use a multimodal embed">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2025-06-14T12:21:10.000Z">
+<meta property="article:modified_time" content="2026-11-29T14:53:04.104Z">
+<meta property="article:author" content="Ryan">
+<meta property="article:tag" content="Elasticsearch">
+<meta property="article:tag" content="Java">
+<meta property="article:tag" content="RAG">
+<meta property="article:tag" content="Multimodal">
+<meta property="article:tag" content="Hybrid Search">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://ryanyang.cn/en/2025/06/14/adding-vectors-to-image-search/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://ryanyang.cn/en/2025/06/14/adding-vectors-to-image-search/","path":"/en/2025/06/14/adding-vectors-to-image-search/","title":"I Added Vectors to My Image Search, Then Found It Wasn't Enough"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>I Added Vectors to My Image Search, Then Found It Wasn't Enough | Low Gravity</title>
+  
+
+
+
+
+
+
+
+<link rel="alternate" hreflang="en" href="https://ryanyang.cn/en/2025/06/14/adding-vectors-to-image-search/">
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2025/06/14/%E6%88%91%E7%BB%99%E5%9B%BE%E7%89%87%E6%90%9C%E7%B4%A2%E5%8A%A0%E4%BA%86%E5%90%91%E9%87%8F%EF%BC%8C%E7%84%B6%E5%90%8E%E5%8F%91%E7%8E%B0%E8%BF%98%E4%B8%8D%E5%A4%9F/">
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Low Gravity</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">Solving problems with algorithms, expressing ideas in code.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/en/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/en/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tags"><a href="/en/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/en/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li><li class="menu-item menu-item-archives"><a href="/en/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archives</a></li>
+  </ul>
+</nav>
+
+
+
+<div class="lang-switch" role="group" aria-label="Language"><a class="lang-switch-item" href="/2025/06/14/我给图片搜索加了向量，然后发现还不够/" hreflang="zh-CN" title="中文">中</a><span class="lang-switch-item is-current" aria-current="true" title="English">EN</span></div>
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#It-can-find-a-rainy-street-but-not-an-order-number"><span class="nav-number">1.</span> <span class="nav-text">It can find a rainy street, but not an order number</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Merging-two-result-lists-what-comes-first"><span class="nav-number">2.</span> <span class="nav-text">Merging two result lists: what comes first?</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#A-slow-API-doesn%E2%80%99t-necessarily-mean-the-model-is-slacking"><span class="nav-number">3.</span> <span class="nav-text">A slow API doesn’t necessarily mean the model is slacking</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Why-cache-vectors-but-not-search-results"><span class="nav-number">4.</span> <span class="nav-text">Why cache vectors, but not search results?</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Vectors-alone-don%E2%80%99t-make-a-usable-filter"><span class="nav-number">5.</span> <span class="nav-text">Vectors alone don’t make a usable filter</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Connecting-AI-from-Java-isn%E2%80%99t-that-awkward"><span class="nav-number">6.</span> <span class="nav-text">Connecting AI from Java isn’t that awkward</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#A-last-word"><span class="nav-number">7.</span> <span class="nav-text">A last word</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">Ryan</p>
+  <div class="site-description" itemprop="description">Search. Build. Explore.</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/en/archives/">
+          <span class="site-state-item-count">3</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/en/categories/">
+        <span class="site-state-item-count">2</span>
+        <span class="site-state-item-name">categories</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/en/tags/">
+        <span class="site-state-item-count">8</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/ryanmeowy" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;ryanmeowy" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:ryanxys@gmail.com" title="E-Mail → mailto:ryanxys@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://ryanyang.cn/en/2025/06/14/adding-vectors-to-image-search/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Ryan">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Low Gravity">
+      <meta itemprop="description" content="Search. Build. Explore.">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="I Added Vectors to My Image Search, Then Found It Wasn't Enough | Low Gravity">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          I Added Vectors to My Image Search, Then Found It Wasn't Enough
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2025-06-14 20:21:10" itemprop="dateCreated datePublished" datetime="2025-06-14T20:21:10+08:00">2025-06-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">In</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/en/categories/Search/" itemprop="url" rel="index"><span itemprop="name">Search</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>If all you remember about a picture is roughly what’s in it, but not its filename, how do you find it again? That’s the problem I built PicIndex for.</p>
+<p>The idea isn’t complicated: use a multimodal embedding to map images and text into the same vector space, so a search for “cyberpunk rainy street” or “cat sitting by the window” can follow visual semantics to similar pictures.</p>
+<p>The demo came together quickly. As soon as I used it as a real tool, the flaws showed up: order numbers in images were missed, a multi-megabyte original image took forever through the model, and the same popular query recomputed its vector every single time.</p>
+<p>After a round of tinkering I found that none of these were solved by “switching to a stronger model.” Almost every change that actually mattered in PicIndex happened in the engineering pipeline around the model.</p>
+<span id="more"></span>
+
+<h2 id="It-can-find-a-rainy-street-but-not-an-order-number"><a href="#It-can-find-a-rainy-street-but-not-an-order-number" class="headerlink" title="It can find a rainy street, but not an order number"></a>It can find a rainy street, but not an order number</h2><p>Vector retrieval is very good at fuzzy visual descriptions. You don’t need the filename and you don’t need to tag anything in advance — describe it roughly from memory and it brings the image back. That really was the effect I wanted at first.</p>
+<p>But a photo library usually holds another kind of image too: posters with text, screenshots of contracts, expense receipts, equipment nameplates. When people look for those, their need isn’t fuzzy at all — the more exact the better. A multimodal model can tell that two posters are both about a “year-end sale,” but ask it to distinguish order numbers that differ in the last digit and it gets lost.</p>
+<p>Rather than expecting one vector to do everything, let specialized tools do specialized jobs. I added an OCR step to the ingest pipeline: at search time, vector retrieval handles “what is this picture roughly,” while Elasticsearch’s BM25 does exact matching inside the text OCR pulled out. Searching “tech product-launch backdrop” leans on the former; searching “order number A20251014” relies entirely on the latter.</p>
+<p>With two legs to walk on, both fuzzy impressions and exact phrases were searchable. The new trouble arrived immediately: each leg returns a batch of results, and when you merge them, whose ranking wins?</p>
+<h2 id="Merging-two-result-lists-what-comes-first"><a href="#Merging-two-result-lists-what-comes-first" class="headerlink" title="Merging two result lists: what comes first?"></a>Merging two result lists: what comes first?</h2><p>The immediate obstacle is that the two scores don’t live on the same scale. Vector retrieval computes cosine similarity, a value that stays politely inside a fixed range. BM25 scores have no ceiling — nudge word frequency or text length and the score can swing by several times.</p>
+<p>Add the two scores directly and BM25’s typical low-teens number instantly drowns a vector score of 0.x. It’s called hybrid retrieval, but in practice the text side does all the talking.</p>
+<p>To get both sides onto the same table, I tried two approaches in PicIndex.</p>
+<p>The default now is <strong>RRF (reciprocal rank fusion)</strong>. Its logic is blunt: no matter how many points you scored, only your rank on each list matters. An image in the top five on the vector side and top five on the text side will naturally rise in the merged order. That completely sidesteps the scale mismatch, needs no dataset for parameter tuning, and suits a personal project that needs to ship.</p>
+<p>The other approach normalizes each side’s scores first, then takes a weighted sum:</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">final score = α × vector score + β × BM25 score</span><br></pre></td></tr></table></figure>
+
+<p>The appeal of weighting is that you can lean toward a use case: raise $\alpha$ for stock photography, raise $\beta$ for receipts and archives. But without enough test data for offline evaluation, those two parameters easily become guesswork. So I kept RRF as the safe default and switch to weighting only in scenarios with a very clear intent.</p>
+<p>Incidentally, I put the “match percentage” shown in the UI through its own conversion layer. Handing the user Elasticsearch’s raw <code>_score</code> is meaningless, so I map it piecewise into a percentage that feels more intuitive. It’s only a reference to help people see tiers quickly — it does not mean the system is 92% confident that this image is a perfect match.</p>
+<h2 id="A-slow-API-doesn’t-necessarily-mean-the-model-is-slacking"><a href="#A-slow-API-doesn’t-necessarily-mean-the-model-is-slacking" class="headerlink" title="A slow API doesn’t necessarily mean the model is slacking"></a>A slow API doesn’t necessarily mean the model is slacking</h2><p>When I first wired up the multimodal model, I fed it presigned URLs of the originals in OSS. It worked, but the latency was ugly. A phone snapshot is several megabytes now, at 4000 pixels or more; even if the model service downscales internally, it still has to download those megabytes first.</p>
+<p>The obvious fix is to have the backend download and shrink the image before sending it to the model. But that’s volunteering for pain: the application server takes on a file stream for no reason, and memory, CPU, and disk all feel it.</p>
+<p>Instead I leaned on OSS’s built-in image processing (<code>x-oss-process</code>). When generating the presigned URL, the backend appends resize, quality, and format parameters. The original stays a single copy in the bucket, but when the model fetches through that URL, the OSS edge node serves the slimmed-down image directly. The application server never touches the image bytes at all.</p>
+<p>On my test images, the payload sent to the model shrank by about 85% on average, and the end-to-end time of the embedding API dropped by more than 300 ms. The lesson stuck: <strong>when an AI API is slow, don’t blame model inference first — check whether a big file is stuck in the network pipe.</strong></p>
+<p>Following the same thread, I moved image uploads to direct-to-OSS from the frontend. The frontend hands the object key to the backend, and the backend drops it into an async queue for OCR, tagging, and embedding at its own pace. The upload endpoint returns instantly, and the server stops being a file mover.</p>
+<h2 id="Why-cache-vectors-but-not-search-results"><a href="#Why-cache-vectors-but-not-search-results" class="headerlink" title="Why cache vectors, but not search results?"></a>Why cache vectors, but not search results?</h2><p>Every search first has to send the query to a model to get a vector. For high-frequency queries like “red sports car,” calling an external API every time wastes hundreds of milliseconds and burns tokens for nothing.</p>
+<p>Caching is inevitable, but how you cache matters. The easiest thing is to cache “query $\rightarrow$ result list” directly, and that’s a trap in an image library. The library is alive: images arrive and get deleted all the time. Cache the final results and the invalidation strategy becomes a nightmare; miss one edge and the user sees stale data.</p>
+<p>So I stepped back: <strong>cache only the “query $\rightarrow$ query vector” mapping.</strong></p>
+<p>When the same word appears again (or one that matches after trimming spaces and case), pull the previously computed vector from Redis and run a live search in Elasticsearch with it. That skips the slowest external call while always returning the current state of the library.</p>
+<p>Measured, hitting Redis drops the time to get a query vector from around 500 ms to under 20 ms. Strictly speaking this is literal-level caching; it doesn’t do semantic caching where “red car” reuses “red sports car.” Semantic caching would mean maintaining a vector index of query terms and accepting the risk of false positives from near-synonyms. Weighing the payoff, I don’t need that extra act right now.</p>
+<h2 id="Vectors-alone-don’t-make-a-usable-filter"><a href="#Vectors-alone-don’t-make-a-usable-filter" class="headerlink" title="Vectors alone don’t make a usable filter"></a>Vectors alone don’t make a usable filter</h2><p>Turning images into vectors solves only “pull back the ones that look similar.” But people find pictures by narrowing down step by step: they search “weekend camping,” look at a screen of results, and new conditions come to mind — daylight only, must have a tent, no faces.</p>
+<p>Hard structured conditions like those are painful to express as vector similarity, and they can’t render as checkboxes on the page. To fill that gap, I added another step to the async ingest job: let a vision model glance at the image and extract scene, style, objects, and shooting time in a fixed format:</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;scene&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;outdoor&quot;</span><span class="punctuation">,</span> <span class="string">&quot;mountain&quot;</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;style&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;nature&quot;</span><span class="punctuation">,</span> <span class="string">&quot;travel photography&quot;</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;objects&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;tent&quot;</span><span class="punctuation">,</span> <span class="string">&quot;car&quot;</span><span class="punctuation">,</span> <span class="string">&quot;grass&quot;</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;time&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;daylight&quot;</span><span class="punctuation">]</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>After cleanup these extracted terms go into Elasticsearch as <code>keyword</code> fields. Users search in plain language to get close, then click these tags to filter. It feels like shopping on a marketplace and filtering by brand, material, and size — except images don’t come with those attributes, so a vision model has to translate the unstructured picture into structured fields at ingest time.</p>
+<p>By this point an image in PicIndex finally stands on three legs: vectors for fuzzy mood, OCR for exact text, structured tags for filtering. Each does its own job, and none of them has to overreach.</p>
+<h2 id="Connecting-AI-from-Java-isn’t-that-awkward"><a href="#Connecting-AI-from-Java-isn’t-that-awkward" class="headerlink" title="Connecting AI from Java isn’t that awkward"></a>Connecting AI from Java isn’t that awkward</h2><p>Many people’s first reaction to an AI project is that the backend has to be Python. PicIndex is pure Spring Boot end to end, and I never built a Python microservice just to call a model.</p>
+<p>The reason is simple: PicIndex <em>uses</em> models, it doesn’t <em>train</em> them. Everything the backend does — direct-upload signing, permission checks, async job orchestration, hybrid ES retrieval, Redis caching, plus calling a few HTTP endpoints — is exactly what Java has always been good at.</p>
+<p>What genuinely needs careful handling is not treating an external model like a local method you wrote. It is, in essence, an unstable third-party dependency: slow responses, rate limiting, timeouts, and occasionally JSON that comes back missing a brace.</p>
+<p>So structurally I wrapped every model call in a dedicated adapter layer, where timeout control, retries, state machine transitions, and parse fallbacks are all absorbed. Engineering-wise, calling a multimodal model is no different in kind from integrating WeChat Pay or a third-party SMS gateway. The model sets the ceiling on recognition quality; the surrounding engineering decides whether the thing collapses every few days in production. On that front, Java isn’t awkward at all — it’s reassuring.</p>
+<h2 id="A-last-word"><a href="#A-last-word" class="headerlink" title="A last word"></a>A last word</h2><p>PicIndex today is closer to an engineering validation of an idea than a polished production system. The hybrid retrieval weights are still tuned by feel, without a proper labeled set for automated evaluation. The vision model’s extracted tags still go wrong occasionally, and dead-letter compensation for failed async jobs needs work. When the library grows by another order of magnitude, ES shard layout and recall performance will need re-benchmarking too.</p>
+<p>The project will keep iterating, but the measuring stick stays the same: whatever new trick I add, I only check three things — <strong>is search more accurate, is the code easier to maintain, and is the complexity worth the gain it buys?</strong></p>
+<hr>
+<blockquote>
+<p><strong>Source code</strong>: <a target="_blank" rel="noopener" href="https://github.com/ryanmeowy/picindex.git">GitHub</a></p>
+</blockquote>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/en/tags/Elasticsearch/" rel="tag"><i class="fa fa-tag"></i> Elasticsearch</a>
+              <a href="/en/tags/Java/" rel="tag"><i class="fa fa-tag"></i> Java</a>
+              <a href="/en/tags/RAG/" rel="tag"><i class="fa fa-tag"></i> RAG</a>
+              <a href="/en/tags/Multimodal/" rel="tag"><i class="fa fa-tag"></i> Multimodal</a>
+              <a href="/en/tags/Hybrid-Search/" rel="tag"><i class="fa fa-tag"></i> Hybrid Search</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/en/2024/01/07/beyond-the-labels/" rel="prev" title="What Real Freedom Looks Like Beyond the Labels">
+                  <i class="fa fa-angle-left"></i> What Real Freedom Looks Like Beyond the Labels
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/en/2026/07/09/top-k-is-not-enough/" rel="next" title="When the Answer Is Scattered Across Dozens of Notes, Top-K Won't Save You">
+                  When the Answer Is Scattered Across Dozens of Notes, Top-K Won't Save You <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments giscus-container"><script src="https://giscus.app/client.js" data-repo="ryanmeowy/comments4blog" data-repo-id="R_kgDOK362Uw" data-category="Announcements" data-category-id="DIC_kwDOK362U84DFxo3" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Ryan</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"default"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js","integrity":"sha256-WB7X10vZBI0OOpE2OSfXLvIpQtdyJUayf3zCnjU5Drg="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+  <script src="/js/third-party/fancybox.js"></script>
+
+
+
+  
+
+
+
+
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
+
+</body>
+</html>

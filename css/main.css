@@ -1385,7 +1385,7 @@ pre code {
   vertical-align: middle;
 }
 .links-of-author a::before {
-  background: #5026ad;
+  background: #9f4628;
   display: inline-block;
   margin-right: 3px;
   transform: translateY(-2px);
@@ -3140,5 +3140,105 @@ header.header {
     background: #f7f8fa;
     border-radius: 8px;
     padding: 12px;
+  }
+}
+header.header {
+  position: relative;
+}
+.lang-switch {
+  animation: lang-switch-in 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 0.25s both;
+  background: rgba(127,127,127,0.14);
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 0.8125em;
+  gap: 2px;
+  padding: 2px;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  margin-top: -12px;
+  z-index: 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lang-switch {
+    animation: none;
+  }
+}
+.lang-switch-item {
+  border-bottom: 0;
+  border-radius: 999px;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.5;
+  padding: 1px 12px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.lang-switch-item.is-current {
+  background: rgba(255,255,255,0.16);
+  color: #fff;
+  cursor: default;
+}
+a.lang-switch-item:hover {
+  color: #fff;
+}
+@media (prefers-color-scheme: light) {
+  .lang-switch {
+    background: rgba(0,0,0,0.06);
+  }
+  .lang-switch-item {
+    color: rgba(0,0,0,0.45);
+  }
+  .lang-switch-item.is-current {
+    background: #2b2b2b;
+    color: #fff;
+  }
+  a.lang-switch-item:hover {
+    color: #000;
+  }
+}
+@media (max-width: 767px) {
+  .lang-switch {
+    margin-top: 0;
+    right: 12px;
+    top: 16px;
+  }
+}
+@media (min-width: 768px) {
+  .menu-item {
+    margin: 0 2px;
+  }
+  .menu .menu-item a {
+    border-radius: 999px;
+    line-height: 20px;
+    padding: 0 10px;
+  }
+  .menu-item a:hover {
+    background: transparent;
+    color: #fff;
+  }
+  .menu-item a.menu-item-active,
+  .menu-item a.menu-item-active:hover {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+  }
+}
+@media (min-width: 768px) and (prefers-color-scheme: light) {
+  .menu-item a:hover {
+    background: transparent;
+    color: #000;
+  }
+  .menu-item a.menu-item-active,
+  .menu-item a.menu-item-active:hover {
+    background: #2b2b2b;
+    color: #fff;
+  }
+}
+@keyframes lang-switch-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }

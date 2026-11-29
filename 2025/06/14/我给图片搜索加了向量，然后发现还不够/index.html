@@ -32,8 +32,8 @@
 <meta property="article:modified_time" content="2025-12-21T14:56:23.000Z">
 <meta property="article:author" content="Ryan">
 <meta property="article:tag" content="Elasticsearch">
-<meta property="article:tag" content="RAG">
 <meta property="article:tag" content="Java">
+<meta property="article:tag" content="RAG">
 <meta property="article:tag" content="Multimodal">
 <meta property="article:tag" content="Hybrid Search">
 <meta name="twitter:card" content="summary">
@@ -54,7 +54,9 @@
 
 
 
-
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2025/06/14/%E6%88%91%E7%BB%99%E5%9B%BE%E7%89%87%E6%90%9C%E7%B4%A2%E5%8A%A0%E4%BA%86%E5%90%91%E9%87%8F%EF%BC%8C%E7%84%B6%E5%90%8E%E5%8F%91%E7%8E%B0%E8%BF%98%E4%B8%8D%E5%A4%9F/">
+<link rel="alternate" hreflang="en" href="https://ryanyang.cn/en/2025/06/14/adding-vectors-to-image-search/">
+<link rel="alternate" hreflang="x-default" href="https://ryanyang.cn/2025/06/14/%E6%88%91%E7%BB%99%E5%9B%BE%E7%89%87%E6%90%9C%E7%B4%A2%E5%8A%A0%E4%BA%86%E5%90%91%E9%87%8F%EF%BC%8C%E7%84%B6%E5%90%8E%E5%8F%91%E7%8E%B0%E8%BF%98%E4%B8%8D%E5%A4%9F/">
   <noscript>
     <link rel="stylesheet" href="/css/noscript.css">
   </noscript>
@@ -99,7 +101,7 @@
 
 
 
-
+<div class="lang-switch" role="group" aria-label="Language"><span class="lang-switch-item is-current" aria-current="true" title="中文">中</span><a class="lang-switch-item" href="/en/2025/06/14/adding-vectors-to-image-search/" hreflang="en" title="English">EN</a></div>
 </header>
         
   
@@ -285,8 +287,8 @@
     <footer class="post-footer">
           <div class="post-tags">
               <a href="/tags/Elasticsearch/" rel="tag"><i class="fa fa-tag"></i> Elasticsearch</a>
-              <a href="/tags/RAG/" rel="tag"><i class="fa fa-tag"></i> RAG</a>
               <a href="/tags/Java/" rel="tag"><i class="fa fa-tag"></i> Java</a>
+              <a href="/tags/RAG/" rel="tag"><i class="fa fa-tag"></i> RAG</a>
               <a href="/tags/Multimodal/" rel="tag"><i class="fa fa-tag"></i> Multimodal</a>
               <a href="/tags/Hybrid-Search/" rel="tag"><i class="fa fa-tag"></i> Hybrid Search</a>
           </div>
@@ -372,7 +374,20 @@
 
 
 
-
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
 
 </body>
 </html>

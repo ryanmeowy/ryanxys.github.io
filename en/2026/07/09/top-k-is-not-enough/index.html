@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.0.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicont.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha256-5eIC48iZUHmSlSUz9XtjRyK2mzQkHScZY1WdMaoz74E=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"ryanyang.cn","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.21.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":true,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="Lately I’ve been working on retrieval for a local knowledge base. The setup isn’t complicated: notes are spread across dozens or hundreds of Markdown files, and when you ask a question, the relevant r">
+<meta property="og:type" content="article">
+<meta property="og:title" content="When the Answer Is Scattered Across Dozens of Notes, Top-K Won&#39;t Save You">
+<meta property="og:url" content="https://ryanyang.cn/en/2026/07/09/top-k-is-not-enough/index.html">
+<meta property="og:site_name" content="Low Gravity">
+<meta property="og:description" content="Lately I’ve been working on retrieval for a local knowledge base. The setup isn’t complicated: notes are spread across dozens or hundreds of Markdown files, and when you ask a question, the relevant r">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-07-08T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-11-29T14:53:33.946Z">
+<meta property="article:author" content="Ryan">
+<meta property="article:tag" content="RAG">
+<meta property="article:tag" content="Hybrid Search">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://ryanyang.cn/en/2026/07/09/top-k-is-not-enough/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://ryanyang.cn/en/2026/07/09/top-k-is-not-enough/","path":"/en/2026/07/09/top-k-is-not-enough/","title":"When the Answer Is Scattered Across Dozens of Notes, Top-K Won't Save You"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>When the Answer Is Scattered Across Dozens of Notes, Top-K Won't Save You | Low Gravity</title>
+  
+
+
+
+
+
+
+
+<link rel="alternate" hreflang="en" href="https://ryanyang.cn/en/2026/07/09/top-k-is-not-enough/">
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2026/07/09/%E7%AD%94%E6%A1%88%E6%95%A3%E5%9C%A8%E5%87%A0%E5%8D%81%E7%AF%87%E7%AC%94%E8%AE%B0%E9%87%8C%EF%BC%8CTop-K%20%E6%95%91%E4%B8%8D%E4%BA%86/">
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Low Gravity</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">Solving problems with algorithms, expressing ideas in code.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/en/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/en/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tags"><a href="/en/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/en/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li><li class="menu-item menu-item-archives"><a href="/en/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archives</a></li>
+  </ul>
+</nav>
+
+
+
+<div class="lang-switch" role="group" aria-label="Language"><a class="lang-switch-item" href="/2026/07/09/答案散在几十篇笔记里，Top-K 救不了/" hreflang="zh-CN" title="中文">中</a><span class="lang-switch-item is-current" aria-current="true" title="English">EN</span></div>
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#One-K-doing-two-jobs"><span class="nav-number">1.</span> <span class="nav-text">One K doing two jobs</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Scattered-answers-need-coverage"><span class="nav-number">2.</span> <span class="nav-text">Scattered answers need coverage</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Agentic-search-changes-a-different-variable"><span class="nav-number">3.</span> <span class="nav-text">Agentic search changes a different variable</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Tools-matter-more-than-prompts"><span class="nav-number">4.</span> <span class="nav-text">Tools matter more than prompts</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#The-order-I-would-do-it-in-now"><span class="nav-number">5.</span> <span class="nav-text">The order I would do it in now</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">Ryan</p>
+  <div class="site-description" itemprop="description">Search. Build. Explore.</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/en/archives/">
+          <span class="site-state-item-count">3</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/en/categories/">
+        <span class="site-state-item-count">2</span>
+        <span class="site-state-item-name">categories</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/en/tags/">
+        <span class="site-state-item-count">8</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/ryanmeowy" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;ryanmeowy" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:ryanxys@gmail.com" title="E-Mail → mailto:ryanxys@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://ryanyang.cn/en/2026/07/09/top-k-is-not-enough/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Ryan">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Low Gravity">
+      <meta itemprop="description" content="Search. Build. Explore.">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="When the Answer Is Scattered Across Dozens of Notes, Top-K Won't Save You | Low Gravity">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          When the Answer Is Scattered Across Dozens of Notes, Top-K Won't Save You
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2026-07-09 00:00:00" itemprop="dateCreated datePublished" datetime="2026-07-09T00:00:00+08:00">2026-07-09</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">In</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/en/categories/Search/" itemprop="url" rel="index"><span itemprop="name">Search</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>Lately I’ve been working on retrieval for a local knowledge base. The setup isn’t complicated: notes are spread across dozens or hundreds of Markdown files, and when you ask a question, the relevant records may be spread across a dozen of them. Reach for standard Top-K and you hit a wall quickly.</p>
+<p>Turn K down and you miss things. Turn it up and the context fills up, with tokens growing faster than quality. At first I tried to find the balance point in K, and after a few tries realized the direction itself was wrong: K is a single number carrying two conflicting jobs, and no setting makes both ends happy.</p>
+<span id="more"></span>
+
+<h2 id="One-K-doing-two-jobs"><a href="#One-K-doing-two-jobs" class="headerlink" title="One K doing two jobs"></a>One K doing two jobs</h2><p>Standard RAG is a straight line: chunk, index, take the Top-K most similar at query time, stuff them into the prompt. In that line, K decides two things at once — how big the candidate pool is, and how much actually gets written into the context. To miss less you need a big pool; to keep the context cheap you need a small one. Both goals hang on the same number, so it never sits comfortably.</p>
+<p>Split the two numbers apart and things get clearer.</p>
+<p>The recall stage should only care about breadth: pull back anything that might be relevant. Add a rerank layer in the middle for precision. Then decide what goes into the context by token budget. Three numbers set separately: K only governs the first-stage coarse recall, so you can safely make it big. Growing the candidate pool from 20 to 150 costs extra local vector search and rerank compute; it adds nothing to generation tokens. The expensive part is the final model call, and how much it sees is set by the budget, not by the pool.</p>
+<p>Anthropic’s 2024 post on <a target="_blank" rel="noopener" href="https://www.anthropic.com/research/contextual-retrieval">Contextual Retrieval</a> gives one set of numbers: they prepended a model-generated context blurb to each chunk before indexing, which took Top-20 recall failure from 5.7% to 3.7%; adding BM25 as hybrid retrieval brought it to 2.9%; layering rerank on top pushed it to 1.9%, 67% fewer failures than the baseline.</p>
+<p>What I care about more in that set is another line: they tried 5, 10, and 20 chunks of context, and 20 worked best. In other words, once you’ve done reranking and context enrichment upstream, showing the model more passages doesn’t wreck the answer.</p>
+<p>How chunks are cut also affects recall. Slice a note into a few hundred characters and the information about what the note is about is gone — pronoun references and temporal context are all severed. Anthropic’s approach is to have a model prepend 50 to 100 tokens of document-level context to each chunk at ingest time, a one-off cost. Local notes have a cheaper option: just prepend the title, the heading hierarchy, the folder, and the tags to the chunk. That structure already exists; no model call needed.</p>
+<h2 id="Scattered-answers-need-coverage"><a href="#Scattered-answers-need-coverage" class="headerlink" title="Scattered answers need coverage"></a>Scattered answers need coverage</h2><p>The pipeline above lifts recall a notch, but it doesn’t fix the situation I opened with.</p>
+<p>For a single-hop question, the answer lives in one or two paragraphs, and finding the paragraphs that look most alike is enough. But an aggregation question — what decisions did a project make over the last six months, or in which notes were two concepts compared — has a set of scattered evidence as its answer. Now Top-K optimizes the wrong objective: it’s finding the most relevant passages, while what you need is coverage.</p>
+<p>There are a few inexpensive ways to get coverage in a local note collection.</p>
+<p>The most direct is to raise the retrieval unit from “chunk” to “note.” Generate a summary for each note at ingest, search the summaries to locate notes first, then go into the matched note for the specific chunks. When the answer is spread across a dozen notes, this change does far more than tuning K — summaries don’t get shredded, a note gets nominated as a whole as soon as it’s tangentially relevant, and which passage to actually read is left to a later step.</p>
+<p>One level up is a hierarchical index: chunks, sections, notes, topics each get a layer, and a query drills down from the top. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2401.18059">RAPTOR</a> takes that road, recursively summarizing documents into a tree where any node can be a hit. For a personal note collection, the folder tree and backlinks already exist, so half the tree is ready-made.</p>
+<p>The query side can be split too. A request like “summarize every decision about this topic” can’t be expressed by one vector at all; decompose it into several sub-queries, retrieve each, then merge, and the hit surface widens considerably.</p>
+<p>While you’re at it, add deduplication. Adjacent paragraphs of the same long note tend to hit together, and five or six slots end up saying the same thing. Group results by note after retrieval and keep only the top one or two passages per note, or use a diversity-penalizing ranking like MMR to force the context to spread its slots across different sources.</p>
+<h2 id="Agentic-search-changes-a-different-variable"><a href="#Agentic-search-changes-a-different-variable" class="headerlink" title="Agentic search changes a different variable"></a>Agentic search changes a different variable</h2><p>So far retrieval happens once, just as broadly and precisely as possible. Agentic search — the iterative retrieval that TREC 2025’s RAG track has been exploring, for instance by <a target="_blank" rel="noopener" href="https://trec.nist.gov/pubs/trec34/papers/grilllab.ikat.rag.pdf">GRILL Lab</a> and <a target="_blank" rel="noopener" href="https://trec.nist.gov/pubs/trec34/papers/uogTr.rag.pdf">Glasgow Terrier</a> — changes something else: it moves the moment when you decide the retrieval budget.</p>
+<p>Static RAG has to fix K before it ever sees the question, because it doesn’t know how many pieces of evidence the question needs. In agent mode, the model can decide as it goes: search once, look at what came back, fill the gaps, stop when it has enough. A simple question and an aggregation question can spend completely different budgets.</p>
+<p>Concretely, the loop looks roughly like this: the model writes its own query, reads results, decides whether to dig further or change direction; after hitting a note summary, it decides whether to call a tool to read the full text; at the end of each round it checks what it has found and what’s still missing. Retrieval becomes a tool in the model’s hands rather than a hard-coded function call.</p>
+<p>Put the two structures side by side and the differences cluster in a few places:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Static RAG</th>
+<th>Agentic search</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Retrieval passes</td>
+<td>Fixed, one</td>
+<td>Decided by the model as it goes</td>
+</tr>
+<tr>
+<td>Basis for the next query</td>
+<td>Written before the question</td>
+<td>What the last round returned</td>
+</tr>
+<tr>
+<td>Stopping condition</td>
+<td>K is used up</td>
+<td>Evidence is sufficient</td>
+</tr>
+<tr>
+<td>How context enters</td>
+<td>Loaded in one batch</td>
+<td>Read as needed, keep only what’s useful</td>
+</tr>
+<tr>
+<td>Main failure mode</td>
+<td>Missed recall</td>
+<td>Random search, repeated search, never stopping</td>
+</tr>
+</tbody></table>
+<p>How context enters also drives cost. Static RAG stuffs all K results in at once, most of them unused. An agent reads and filters as it goes, so by generation time the context holds mostly material it can actually cite. For cost-sensitive local deployments, that difference is not small.</p>
+<p>But the price is direct too, starting with latency. Every step in an agent is serial: the model writes a query, retrieves, judges, and five to eight rounds means tens of seconds is normal. Total tokens may not be lower either; as rounds pile up, the cost of history and re-reading compounds, and you have to compress history mid-run and keep only conclusions to stay in control.</p>
+<p>Two other costs are subtler. First, the quality of the underlying retriever is still the ceiling: an agent can only assemble what the index can bring back, so if recall is bad, it just repeats the same miss eight times. Second, behavior is unstable — duplicate queries, chasing irrelevant threads, not stopping when it should — and has to be boxed in by hard round limits and evidence checklists.</p>
+<p>A paper from November 2025 (<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2511.18177">arXiv:2511.18177</a>) compared several approaches on 1,200 SEC filings and 150 questions: agentic RAG based on hybrid retrieval plus metadata filtering beat a purely hierarchical retriever with no vectors, with a 68% win rate and slightly lower latency (5.2 s vs 5.98 s). But the same experiments contain two other numbers worth noting: a single cross-encoder rerank layer raised MRR@5 by 59 percentage points; small-to-big retrieval had a 65% win rate and cost only 0.2 s more.</p>
+<p>So agentification does pay, but cheap improvements like rerank and small-to-big also pay clearly, and are much easier to build.</p>
+<p>Agentic search is being sold as a cure-all lately. What it actually adds is two things: requests a single query can’t express, and retrieval budgets you can’t set before seeing the question. If the question is single-hop, or the material simply isn’t in the index, no number of rounds will help.</p>
+<h2 id="Tools-matter-more-than-prompts"><a href="#Tools-matter-more-than-prompts" class="headerlink" title="Tools matter more than prompts"></a>Tools matter more than prompts</h2><p>If you really want to try agentic search on a local note collection, a few interface details matter far more than prompt wording.</p>
+<p>The search interface should return note-level summaries, matching passages, and a <code>note_id</code>, leaving the full text for the model to fetch by id so it decides how deep to read. Add a separate <code>grep</code> tool — with a few thousand to a few tens of thousands of Markdown files locally, exact string matching comes back in milliseconds, and it beats vectors for finding numbers, names, and proper nouns. If you keep wikilinks in your notes, add a tool for walking to neighbor notes.</p>
+<p>On the control side, cap rounds at 6 to 10, require each round to state what it already knows and what’s missing, and compress old retrieval results and intermediate output into summaries promptly so the context doesn’t balloon.</p>
+<p>That said, I wouldn’t start with a full agent loop. Build a semi-fixed version first: retrieve normally by default, and only when the model judges the evidence insufficient, allow one or two extra rounds. The backbone looks roughly like this:</p>
+<pre><code class="mermaid">flowchart LR
+    Q([&quot;Question&quot;]) --&gt; Recall[&quot;1. Hybrid coarse recall&lt;br/&gt;(BM25 + vectors + note summaries)&lt;br/&gt;candidate pool K = 150&quot;]
+    Recall --&gt; Rerank[&quot;2. Rerank and dedupe&lt;br/&gt;(cross-encoder + same-note folding)&quot;]
+    Rerank --&gt; Pack[&quot;3. Pack to token budget&lt;br/&gt;final context ≈ 10~20 items&quot;]
+
+    Pack --&gt; Check&#123;&quot;Enough evidence?&quot;&#125;
+
+    Check -- &quot;single-hop / evidence sufficient&quot; --&gt; LLM([&quot;Generate answer&quot;])
+
+    Check -. &quot;missing evidence (max 1~2 rounds)&quot; .-&gt; Tools[&quot;call local tools as needed&lt;br/&gt;grep | read_note(id) | wikilink&quot;]
+    Tools -. &quot;compress intermediate results, append context&quot; .-&gt; Check
+
+    style Recall fill:#f0f7ff,stroke:#91caff
+    style Rerank fill:#f0f7ff,stroke:#91caff
+    style Pack fill:#f0f7ff,stroke:#91caff
+    style Check fill:#fffbe6,stroke:#ffe58f
+    style Tools fill:#f6ffed,stroke:#b7eb8f,stroke-dasharray: 5 5</code></pre>
+
+<p>This compromise gets most of the benefit, keeps latency predictable, and is easier to align during evaluation. Once it runs smoothly, consider lifting the round limit.</p>
+<h2 id="The-order-I-would-do-it-in-now"><a href="#The-order-I-would-do-it-in-now" class="headerlink" title="The order I would do it in now"></a>The order I would do it in now</h2><p>Starting from scratch, my order is fixed: hybrid retrieval plus rerank plus budget packing first — that’s the foundation, and without it every later step is dragged down by recall quality; then note-level indexing, which specifically addresses cross-document aggregation; then a semi-fixed loop that allows one or two extra retrieval rounds; full agent last.</p>
+<pre><code class="mermaid">flowchart TB
+    subgraph S1[&quot;Phase 1: standard static RAG (one K, two jobs)&quot;]
+        direction LR
+        Q1([&quot;Question&quot;]) --&gt; V1[&quot;Vector retrieval (Top-K)&quot;]
+        V1 -- &quot;stuff K items straight in&lt;br/&gt;(small K misses / large K blows tokens)&quot; --&gt; L1[&quot;LLM&quot;]
+    end
+
+    subgraph S2[&quot;Phase 2: decouple recall and context (foundation)&quot;]
+        direction LR
+        Q2([&quot;Question&quot;]) --&gt; H2[&quot;Hybrid coarse recall&lt;br/&gt;(vectors + BM25 + summaries)&lt;br/&gt;large candidate pool K=150&quot;]
+        H2 --&gt; R2[&quot;Rerank&quot;]
+        R2 --&gt; B2[&quot;Dedupe by note &amp;&lt;br/&gt;pack to budget&quot;]
+        B2 --&gt; L2[&quot;LLM&quot;]
+    end
+
+    subgraph S3[&quot;Phase 3: semi-fixed loop -&gt; full agent (iterate as needed)&quot;]
+        direction LR
+        Q3([&quot;Question&quot;]) --&gt; H3[&quot;Phase 2 foundation&lt;br/&gt;first-round retrieval + packing&quot;]
+        H3 --&gt; E3&#123;&quot;Evidence complete?&quot;&#125;
+        E3 -- &quot;missing piece: 1~2 extra rounds&quot; --&gt; T3[&quot;call tools: rewrite query /&lt;br/&gt;grep / read full text / follow wikilinks&quot;]
+        T3 --&gt; C3[&quot;compress history &amp; update checklist&quot;]
+        C3 --&gt; E3
+        E3 -- &quot;enough&quot; --&gt; L3[&quot;LLM&quot;]
+    end
+
+    S1 ~~~ S2 ~~~ S3
+
+    style S1 fill:#fafafa,stroke:#d9d9d9
+    style S2 fill:#f0f7ff,stroke:#91caff
+    style S3 fill:#f6ffed,stroke:#b7eb8f
+    style E3 fill:#fffbe6,stroke:#ffe58f</code></pre>
+
+<p>Whether to go all the way to a full agent comes down to two things. One is how often your everyday questions are aggregation or multi-hop: if they’re occasional, semi-fixed extra retrieval is enough; only a high share justifies a full loop. The other is the latency budget: if you need sub-second responses, a serial multi-round design can be dropped outright.</p>
+<p>There is also a case where you don’t need RAG at all. Anthropic’s post notes that if the knowledge base is under 200k tokens (roughly five hundred pages), stuffing the whole thing into the prompt with prompt caching is simpler. If the local note collection is only a few hundred notes, do that math first — it may be far less work than building a retrieval pipeline.</p>
+<p>Evaluation doesn’t need to be elaborate either. Three layers are enough: did the retrieval layer bring back the notes it should have (Recall@K); how much of what got packed into the context is actually relevant (context precision and recall); and is the answer correct, with citations that genuinely support it. You don’t need many questions — thirty to fifty you would really ask, with gold answers and the corresponding notes marked by hand, is enough to settle K and the budget.</p>
+<p>If you already have a pipeline and can change only one thing, add rerank and budget packing first. The architecture barely moves, latency rises only slightly, and it beats blind trial and error on K, with steadier results.</p>
+<p>Once that line is stable, decide whether to move toward an agent.</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/en/tags/RAG/" rel="tag"><i class="fa fa-tag"></i> RAG</a>
+              <a href="/en/tags/Hybrid-Search/" rel="tag"><i class="fa fa-tag"></i> Hybrid Search</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/en/2025/06/14/adding-vectors-to-image-search/" rel="prev" title="I Added Vectors to My Image Search, Then Found It Wasn't Enough">
+                  <i class="fa fa-angle-left"></i> I Added Vectors to My Image Search, Then Found It Wasn't Enough
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments giscus-container"><script src="https://giscus.app/client.js" data-repo="ryanmeowy/comments4blog" data-repo-id="R_kgDOK362Uw" data-category="Announcements" data-category-id="DIC_kwDOK362U84DFxo3" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Ryan</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"default"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js","integrity":"sha256-WB7X10vZBI0OOpE2OSfXLvIpQtdyJUayf3zCnjU5Drg="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+  <script src="/js/third-party/fancybox.js"></script>
+
+
+
+  
+
+
+
+
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
+
+</body>
+</html>
