@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.0.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicont.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha256-5eIC48iZUHmSlSUz9XtjRyK2mzQkHScZY1WdMaoz74E=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"ryanyang.cn","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.21.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":true,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="When sporadic RejectedExecutionException alerts started firing in production, my first instinct was to check the thread pool config: 32 core threads, 32 max threads, queue capacity 16. The service sub">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Threads Were Idle, So Why Were Tasks Still Rejected?">
+<meta property="og:url" content="https://ryanyang.cn/en/2023/05/16/idle-threads-yet-tasks-still-rejected/index.html">
+<meta property="og:site_name" content="Low Gravity">
+<meta property="og:description" content="When sporadic RejectedExecutionException alerts started firing in production, my first instinct was to check the thread pool config: 32 core threads, 32 max threads, queue capacity 16. The service sub">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202403021437361.png">
+<meta property="article:published_time" content="2023-05-15T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T15:24:36.775Z">
+<meta property="article:author" content="Ryan">
+<meta property="article:tag" content="Concurrency">
+<meta property="article:tag" content="Thread Pool">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202403021437361.png">
+
+
+<link rel="canonical" href="https://ryanyang.cn/en/2023/05/16/idle-threads-yet-tasks-still-rejected/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://ryanyang.cn/en/2023/05/16/idle-threads-yet-tasks-still-rejected/","path":"/en/2023/05/16/idle-threads-yet-tasks-still-rejected/","title":"The Threads Were Idle, So Why Were Tasks Still Rejected?"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>The Threads Were Idle, So Why Were Tasks Still Rejected? | Low Gravity</title>
+  
+
+
+
+
+
+
+
+<link rel="alternate" hreflang="en" href="https://ryanyang.cn/en/2023/05/16/idle-threads-yet-tasks-still-rejected/">
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2023/05/16/%E7%BA%BF%E7%A8%8B%E6%98%8E%E6%98%8E%E7%A9%BA%E9%97%B2%EF%BC%8C%E4%BB%BB%E5%8A%A1%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%98%E6%98%AF%E8%A2%AB%E6%8B%92%E7%BB%9D%E4%BA%86%EF%BC%9F/">
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Low Gravity</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">Solving problems with algorithms, expressing ideas in code.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/en/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/en/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tags"><a href="/en/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/en/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li><li class="menu-item menu-item-archives"><a href="/en/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archives</a></li>
+  </ul>
+</nav>
+
+
+
+<div class="lang-switch" role="group" aria-label="Language"><a class="lang-switch-item" href="/2023/05/16/线程明明空闲，任务为什么还是被拒绝了？/" hreflang="zh-CN" title="中文">中</a><span class="lang-switch-item is-current" aria-current="true" title="English">EN</span></div>
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#Adding-a-sleep-between-batches-didn%E2%80%99t-help-at-all"><span class="nav-number">1.</span> <span class="nav-text">Adding a sleep between batches didn’t help at all</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Removing-CountDownLatch-made-the-failures-even-more-random"><span class="nav-number">2.</span> <span class="nav-text">Removing CountDownLatch made the failures even more random</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Even-when-every-core-thread-is-idle-new-tasks-still-go-into-the-queue-first"><span class="nav-number">3.</span> <span class="nav-text">Even when every core thread is idle, new tasks still go into the queue first</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#A-queue-of-size-1-exposes-those-few-microseconds"><span class="nav-number">4.</span> <span class="nav-text">A queue of size 1 exposes those few microseconds</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Growing-the-queue-stops-the-bleeding-but-don%E2%80%99t-treat-it-as-a-cure-all"><span class="nav-number">5.</span> <span class="nav-text">Growing the queue stops the bleeding, but don’t treat it as a cure-all</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Looking-back-on-what-went-wrong"><span class="nav-number">6.</span> <span class="nav-text">Looking back on what went wrong</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">Ryan</p>
+  <div class="site-description" itemprop="description">Search. Build. Explore.</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/en/archives/">
+          <span class="site-state-item-count">29</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/en/categories/">
+        <span class="site-state-item-count">12</span>
+        <span class="site-state-item-name">categories</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/en/tags/">
+        <span class="site-state-item-count">47</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/ryanmeowy" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;ryanmeowy" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:ryanxys@gmail.com" title="E-Mail → mailto:ryanxys@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://ryanyang.cn/en/2023/05/16/idle-threads-yet-tasks-still-rejected/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Ryan">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Low Gravity">
+      <meta itemprop="description" content="Search. Build. Explore.">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="The Threads Were Idle, So Why Were Tasks Still Rejected? | Low Gravity">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          The Threads Were Idle, So Why Were Tasks Still Rejected?
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2023-05-16 00:00:00" itemprop="dateCreated datePublished" datetime="2023-05-16T00:00:00+08:00">2023-05-16</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">In</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/en/categories/Troubleshooting/" itemprop="url" rel="index"><span itemprop="name">Troubleshooting</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>When sporadic <code>RejectedExecutionException</code> alerts started firing in production, my first instinct was to check the thread pool config: 32 core threads, 32 max threads, queue capacity 16. The service submits work in batches and doesn’t send the next batch until the current one finishes. On paper, the pool had plenty of headroom. There was no reason it should be tripping the rejection policy.</p>
+<p>Bumping up the queue size stopped the errors right away. But stopping the bleeding only proved the bug had something to do with “instantaneous capacity”; it didn’t explain what had actually happened. Only after tracing the whole path through the JDK source did it click: my mental model of <code>corePoolSize + queueCapacity</code> was way too static. That sum tells you the maximum number of in-flight tasks the pool can hold at a given instant. It never promised it could cleanly swallow every batch burst.</p>
+<span id="more"></span>
+
+<h2 id="Adding-a-sleep-between-batches-didn’t-help-at-all"><a href="#Adding-a-sleep-between-batches-didn’t-help-at-all" class="headerlink" title="Adding a sleep between batches didn’t help at all"></a>Adding a sleep between batches didn’t help at all</h2><p>Strip away the business logic, and the skeleton of the code looked roughly like this:</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">ThreadPoolExecutor</span> <span class="variable">pool</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ThreadPoolExecutor</span>(</span><br><span class="line">        <span class="number">32</span>, <span class="number">32</span>,</span><br><span class="line">        <span class="number">10</span>, TimeUnit.SECONDS,</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">ArrayBlockingQueue</span>&lt;&gt;(<span class="number">16</span>)</span><br><span class="line">);</span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> (<span class="type">int</span> <span class="variable">batch</span> <span class="operator">=</span> <span class="number">0</span>; batch &lt; <span class="number">100</span>; batch++) &#123;</span><br><span class="line">    <span class="type">CountDownLatch</span> <span class="variable">done</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">CountDownLatch</span>(batchSize);</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; batchSize; i++) &#123;</span><br><span class="line">        pool.execute(() -&gt; &#123;</span><br><span class="line">            <span class="keyword">try</span> &#123;</span><br><span class="line">                <span class="comment">// do something</span></span><br><span class="line">            &#125; <span class="keyword">finally</span> &#123;</span><br><span class="line">                done.countDown();</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;);</span><br><span class="line">    &#125;</span><br><span class="line">    done.await();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>With <code>CountDownLatch</code> gating the outer loop, the next batch can never start until the previous one finishes. The way I did the math back then, 32 threads plus 16 queue slots meant the pool could absorb 48 tasks at once. As long as each batch was well under 48, how could it ever fail?</p>
+<p>My first suspect was the handoff between batches: maybe the previous batch had just called <code>countDown()</code>, and before the worker threads finished wrapping up and freeing themselves, the next batch slammed in? To test that, I put a <code>sleep(100)</code> between batches, then bumped it all the way up to 2 seconds. It still failed.</p>
+<p>That ruled out leftover work from the previous batch and pointed straight to my real blind spot: that 2-second pause sat <em>before</em> the batch began. Once execution entered the inner <code>for</code> loop, the main thread still fired off dozens of <code>execute()</code> calls like a machine gun in a few microseconds.</p>
+<h2 id="Removing-CountDownLatch-made-the-failures-even-more-random"><a href="#Removing-CountDownLatch-made-the-failures-even-more-random" class="headerlink" title="Removing CountDownLatch made the failures even more random"></a>Removing <code>CountDownLatch</code> made the failures even more random</h2><p>Next I looked at <code>CountDownLatch</code>. Once I removed <code>await()</code>, the behavior got even weirder: sometimes several batches went through cleanly, other times it threw almost immediately. Shrinking <code>batchSize</code> lowered the failure rate, but never eliminated it.</p>
+<p>That messier behavior gave away the real clue: <strong>the outcome depended heavily on OS thread scheduling.</strong> If a static parameter calculation were wrong, the code would fail deterministically at the exact same spot every time. A flaky “works sometimes, fails other times” symptom almost certainly meant a race on the timeline between the main thread pushing tasks into the queue and worker threads pulling them out.</p>
+<p>Looking back, <code>CountDownLatch</code> did very little here. It only guaranteed “wait until the previous batch drains before starting the next.” It had zero control over how fast the main thread stuffed tasks into the pool <em>within</em> a single batch. Even if the previous batch finished completely, a sudden burst of submissions could still overflow a 16-slot queue on the spot.</p>
+<h2 id="Even-when-every-core-thread-is-idle-new-tasks-still-go-into-the-queue-first"><a href="#Even-when-every-core-thread-is-idle-new-tasks-still-go-into-the-queue-first" class="headerlink" title="Even when every core thread is idle, new tasks still go into the queue first"></a>Even when every core thread is idle, new tasks still go into the queue first</h2><p>To watch every enqueue step up close locally, I shrank the pool down to the bare minimum: 2 core threads, 2 max threads, queue size 1, and stepped through <code>ThreadPoolExecutor.execute()</code> in a debugger.</p>
+<p>Its core logic is just three steps:</p>
+<ol>
+<li>If the current worker count (<code>workerCount</code>) is less than <code>corePoolSize</code>, spin up a new core thread and hand it the task directly.</li>
+<li>If the worker count is already at <code>corePoolSize</code>, call <code>workQueue.offer()</code> to try putting the task into the queue.</li>
+<li>If the queue is full too, try creating a non-core thread; if we’ve already hit <code>maximumPoolSize</code>, immediately invoke the rejection policy.</li>
+</ol>
+<p>One detail that’s easy to miss when reading this code casually: <strong>Step 1 checks how many workers exist in the pool, not how many are currently busy.</strong></p>
+<p>Once the pool has warmed up, even if all 32 core threads are sitting around idle waiting for work, <code>workerCount</code> is still a solid 32. When the main thread submits a new task, Step 1 is skipped altogether. The submitting thread never hands a task directly to an idle worker. It <em>has</em> to go through Step 2, drop the task into <code>workQueue</code>, and wait for a worker blocked on <code>take()</code> to wake up and claim it.</p>
+<p>And in a fixed-size pool where <code>corePoolSize == maximumPoolSize</code>, the instant Step 2’s <code>offer()</code> returns <code>false</code>, Step 3 has zero room to expand, and the default <code>AbortPolicy</code> throws <code>RejectedExecutionException</code> on the spot.</p>
+<h2 id="A-queue-of-size-1-exposes-those-few-microseconds"><a href="#A-queue-of-size-1-exposes-those-few-microseconds" class="headerlink" title="A queue of size 1 exposes those few microseconds"></a>A queue of size 1 exposes those few microseconds</h2><p>With the queue shrunk to 1, here is the crash in slow motion:</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">The pool already has 2 worker threads, both completely idle and waiting for work</span><br><span class="line">                  ↓</span><br><span class="line">Main thread submits Task A; offer() succeeds; queue is instantly full (1/1)</span><br><span class="line">                  ↓</span><br><span class="line">A blocked worker is signaled, but the OS hasn&#x27;t scheduled it onto a CPU yet</span><br><span class="line">                  ↓</span><br><span class="line">Without pausing, the main thread submits Task B; offer() sees the queue is full</span><br><span class="line">                  ↓</span><br><span class="line">Can&#x27;t scale up (already at maximumPoolSize), so Task B is rejected on the spot</span><br><span class="line">                  ↓</span><br><span class="line">A few microseconds later, the worker finally gets a CPU slice and lazily pulls Task A</span><br></pre></td></tr></table></figure>
+
+<p>Put plainly, <code>ArrayBlockingQueue.offer()</code> is strictly non-blocking: if there’s an open slot at that exact nanosecond it returns <code>true</code>; if not, it immediately returns <code>false</code> without waiting at all for a consumer to clear space. The worker threads really are trying to drain the queue via <code>take()</code>, but whether one gets scheduled on a CPU and pops an item before the main thread’s next <code>offer()</code> lands is completely up to the OS scheduler.</p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202403021437361.png" alt="The queue is already full with the first task"></p>
+<p>Blaming this on producer&#x2F;consumer “out-of-order execution” isn’t quite accurate. It’s completely normal timing contention in a standard concurrency model. The main thread has no obligation to pause and wait for workers to consume, and <code>ThreadPoolExecutor</code> deliberately uses non-blocking <code>offer()</code> so that when a queue fills up, it can immediately fall through to scaling up or rejecting, letting the caller know right away that the pool can’t keep up.</p>
+<p>One more piece of the puzzle: if a single batch is strictly less than or equal to the queue capacity (say, queue size 16 and at most 16 tasks per batch), and the previous batch has truly drained, then even if every worker stays asleep and hasn’t popped a single task yet, all 16 tasks will still fit cleanly into the queue without throwing. So with the stripped-down snippet from the top of this post, setting <code>batchSize &lt;= 16</code> will <em>not</em> reproduce the exception. The reason production failed on <code>32/32/16</code> was that the burst submitted in one wave (or combined with other traffic sharing the same pool) exceeded those 16 queue slots. Only when “tasks submitted in a tight burst &gt; remaining queue capacity” does that microsecond race for CPU slices actually kick off.</p>
+<h2 id="Growing-the-queue-stops-the-bleeding-but-don’t-treat-it-as-a-cure-all"><a href="#Growing-the-queue-stops-the-bleeding-but-don’t-treat-it-as-a-cure-all" class="headerlink" title="Growing the queue stops the bleeding, but don’t treat it as a cure-all"></a>Growing the queue stops the bleeding, but don’t treat it as a cure-all</h2><p>Expanding the queue from 16 to 160 built a much bigger reservoir: even if workers didn’t wake up right away, an entire batch thrown by the main thread could sit comfortably in the queue, and the errors vanished.</p>
+<p>During debugging I also tried a hacky experiment: wrapping the queue so <code>offer()</code> spun or paused briefly to give workers a window to pull tasks. Sure enough, the errors disappeared in the test, but that’s just fooling yourself. Turning a non-blocking <code>offer()</code> into a half-blocking one just masks the issue by slowing down the main thread, which is asking for different trouble in production. Swap back to a standard <code>ArrayBlockingQueue</code>, and the exception came right back.</p>
+<p>Even though increasing queue size put out this fire, you really shouldn’t tune queues by “bumping the number until alerts stop.” A deeper queue absorbs sharper bursts, sure, at the price of longer wait times (latency&#x2F;RT) in the queue and higher memory usage. Setting it right means doing the full math across batch size, per-task execution time, and the maximum latency the business can tolerate.</p>
+<p>If the caller can afford to slow down, there are two cleaner options: either slice <code>batchSize</code> smaller at the entry point, or switch the rejection handler to <code>CallerRunsPolicy</code>. With <code>CallerRunsPolicy</code>, once the queue fills up, the submitting thread runs the task itself, and while it’s busy doing that work, it naturally stops hammering the pool with new submissions. That gives you built-in backpressure. Of course, that assumes your calling thread can tolerate being blocked for a bit.</p>
+<h2 id="Looking-back-on-what-went-wrong"><a href="#Looking-back-on-what-went-wrong" class="headerlink" title="Looking back on what went wrong"></a>Looking back on what went wrong</h2><p>Looking back, the thing that tripped me up most was that rigid mental formula: <code>32 + 16 = 48</code>.</p>
+<p>That total only holds at a very specific moment in time. Right after a cold start, the first 32 tasks really do trigger core thread creation, and tasks 33 through 48 land in the queue. But once the pool is warmed up and all 32 workers are alive, even if every single one of them is idle, new tasks still have to cross the single narrow bridge of the work queue first. At that point, whether you survive a tight burst loop depends less on those 32 threads and more on those 16 queue slots, plus how fast the OS scheduler hands out CPU slices.</p>
+<p>So the next time a thread pool throws a rejection exception, don’t just stare at the three static numbers (<code>corePoolSize</code>, <code>maximumPoolSize</code>, <code>queueCapacity</code>). Look at <code>poolSize</code>, <code>activeCount</code>, queue depth, and the main thread’s submission rate at the exact moment the burst hits.</p>
+<p>Growing the queue is really just trading space for time. It lets the system ride out a burst a little longer, without making the pool process work any faster. Next time you tweak these knobs, don’t stop once rejection counts drop to zero; check peak queue depth and end-to-end task latency too, so you don’t trade visible exceptions for hidden queuing across the whole pipeline.</p>
+<hr>
+<blockquote>
+<p><strong>References</strong>: <a target="_blank" rel="noopener" href="https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/ThreadPoolExecutor.html">ThreadPoolExecutor Documentation</a>, <a target="_blank" rel="noopener" href="https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/ArrayBlockingQueue.html">ArrayBlockingQueue Documentation</a></p>
+</blockquote>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/en/tags/Concurrency/" rel="tag"><i class="fa fa-tag"></i> Concurrency</a>
+              <a href="/en/tags/Thread-Pool/" rel="tag"><i class="fa fa-tag"></i> Thread Pool</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/en/2023/05/11/just-in-time-compilation-in-the-jvm/" rel="prev" title="Just-In-Time (JIT) Compilation in the JVM">
+                  <i class="fa fa-angle-left"></i> Just-In-Time (JIT) Compilation in the JVM
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/en/2024/01/07/beyond-the-labels/" rel="next" title="What Real Freedom Looks Like Beyond the Labels">
+                  What Real Freedom Looks Like Beyond the Labels <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments giscus-container"><script src="https://giscus.app/client.js" data-repo="ryanmeowy/comments4blog" data-repo-id="R_kgDOK362Uw" data-category="Announcements" data-category-id="DIC_kwDOK362U84DFxo3" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Ryan</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"default"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js","integrity":"sha256-WB7X10vZBI0OOpE2OSfXLvIpQtdyJUayf3zCnjU5Drg="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+  <script src="/js/third-party/fancybox.js"></script>
+
+
+
+  
+
+
+
+
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
+
+</body>
+</html>

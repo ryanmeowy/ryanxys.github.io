@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.0.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicont.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha256-5eIC48iZUHmSlSUz9XtjRyK2mzQkHScZY1WdMaoz74E=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"ryanyang.cn","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.21.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":true,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="There are so many buzzwords and “best practices” out there, so let’s focus on something more basic: how much confusion a developer feels when reading code. Confusion costs time and money. It comes fro">
+<meta property="og:type" content="article">
+<meta property="og:title" content="[Repost] Cognitive Load Is What Matters">
+<meta property="og:url" content="https://ryanyang.cn/en/2024/10/30/cognitive-load-is-what-matters/index.html">
+<meta property="og:site_name" content="Low Gravity">
+<meta property="og:description" content="There are so many buzzwords and “best practices” out there, so let’s focus on something more basic: how much confusion a developer feels when reading code. Confusion costs time and money. It comes fro">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412302151603.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412302151224.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412302152013.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412302152104.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412302152430.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412302153832.jpeg">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412302153285.png">
+<meta property="article:published_time" content="2024-10-30T14:01:10.000Z">
+<meta property="article:modified_time" content="2026-12-01T15:25:13.462Z">
+<meta property="article:author" content="Ryan">
+<meta property="article:tag" content="Cognitive Load">
+<meta property="article:tag" content="Technical Debt">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412302151603.png">
+
+
+<link rel="canonical" href="https://ryanyang.cn/en/2024/10/30/cognitive-load-is-what-matters/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://ryanyang.cn/en/2024/10/30/cognitive-load-is-what-matters/","path":"/en/2024/10/30/cognitive-load-is-what-matters/","title":"[Repost] Cognitive Load Is What Matters"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>[Repost] Cognitive Load Is What Matters | Low Gravity</title>
+  
+
+
+
+
+
+
+
+<link rel="alternate" hreflang="en" href="https://ryanyang.cn/en/2024/10/30/cognitive-load-is-what-matters/">
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2024/10/30/%E8%AE%A4%E7%9F%A5%E8%B4%9F%E8%8D%B7%E6%89%8D%E6%98%AF%E6%9C%80%E9%87%8D%E8%A6%81%E7%9A%84/">
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Low Gravity</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">Solving problems with algorithms, expressing ideas in code.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/en/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/en/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tags"><a href="/en/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/en/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li><li class="menu-item menu-item-archives"><a href="/en/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archives</a></li>
+  </ul>
+</nav>
+
+
+
+<div class="lang-switch" role="group" aria-label="Language"><a class="lang-switch-item" href="/2024/10/30/认知负荷才是最重要的/" hreflang="zh-CN" title="中文">中</a><span class="lang-switch-item is-current" aria-current="true" title="English">EN</span></div>
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#Cognitive-load"><span class="nav-number">1.</span> <span class="nav-text">Cognitive load</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Types-of-cognitive-load"><span class="nav-number">2.</span> <span class="nav-text">Types of cognitive load</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Complex-conditionals"><span class="nav-number">3.</span> <span class="nav-text">Complex conditionals</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Nested-ifs"><span class="nav-number">4.</span> <span class="nav-text">Nested ifs</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Inheritance-nightmare"><span class="nav-number">5.</span> <span class="nav-text">Inheritance nightmare</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Too-many-small-methods-classes-or-modules"><span class="nav-number">6.</span> <span class="nav-text">Too many small methods, classes, or modules</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Shallow-modules-and-SRP"><span class="nav-number">7.</span> <span class="nav-text">Shallow modules and SRP</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Too-many-shallow-microservices"><span class="nav-number">8.</span> <span class="nav-text">Too many shallow microservices</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Feature-rich-languages"><span class="nav-number">9.</span> <span class="nav-text">Feature-rich languages</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Business-logic-and-HTTP-status-codes"><span class="nav-number">10.</span> <span class="nav-text">Business logic and HTTP status codes</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Abusing-the-DRY-principle"><span class="nav-number">11.</span> <span class="nav-text">Abusing the DRY principle</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Tight-coupling-with-a-framework"><span class="nav-number">12.</span> <span class="nav-text">Tight coupling with a framework</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Hexagonal-Onion-architecture"><span class="nav-number">13.</span> <span class="nav-text">Hexagonal &#x2F; Onion architecture</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Domain-Driven-Design-DDD"><span class="nav-number">14.</span> <span class="nav-text">Domain-Driven Design (DDD)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Examples"><span class="nav-number">15.</span> <span class="nav-text">Examples</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Cognitive-load-in-familiar-projects"><span class="nav-number">16.</span> <span class="nav-text">Cognitive load in familiar projects</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Conclusion"><span class="nav-number">17.</span> <span class="nav-text">Conclusion</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">Ryan</p>
+  <div class="site-description" itemprop="description">Search. Build. Explore.</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/en/archives/">
+          <span class="site-state-item-count">29</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/en/categories/">
+        <span class="site-state-item-count">12</span>
+        <span class="site-state-item-name">categories</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/en/tags/">
+        <span class="site-state-item-count">47</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/ryanmeowy" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;ryanmeowy" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:ryanxys@gmail.com" title="E-Mail → mailto:ryanxys@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://ryanyang.cn/en/2024/10/30/cognitive-load-is-what-matters/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Ryan">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Low Gravity">
+      <meta itemprop="description" content="Search. Build. Explore.">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="[Repost] Cognitive Load Is What Matters | Low Gravity">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          [Repost] Cognitive Load Is What Matters
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2024-10-30 22:01:10" itemprop="dateCreated datePublished" datetime="2024-10-30T22:01:10+08:00">2024-10-30</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">In</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/en/categories/Notes/" itemprop="url" rel="index"><span itemprop="name">Notes</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>There are so many buzzwords and “best practices” out there, so let’s focus on something more basic: how much confusion a developer feels when reading code.</p>
+<p>Confusion costs time and money. It comes from high <em>cognitive load</em>. This isn’t some fancy abstract idea. It’s a <strong>basic human limit</strong>.</p>
+<p>Because we spend far more time reading and understanding code than writing it, we should keep asking ourselves whether we are putting too much cognitive load into our code.</p>
+<span id="more"></span>
+
+<blockquote>
+<p>Original URL: <a target="_blank" rel="noopener" href="https://github.com/zakirullin/cognitive-load/tree/main">https://github.com/zakirullin/cognitive-load/tree/main</a><br>Original Author: Artem Zakirullin</p>
+</blockquote>
+<h2 id="Cognitive-load"><a href="#Cognitive-load" class="headerlink" title="Cognitive load"></a>Cognitive load</h2><blockquote>
+<p>Cognitive load is how much a developer needs to think in order to complete a task.</p>
+</blockquote>
+<p>When reading code, you keep things like variable values, control flow logic, and call sequences in your head. On average, a person can hold about <a target="_blank" rel="noopener" href="https://github.com/zakirullin/cognitive-load/issues/16">four chunks</a> in <a target="_blank" rel="noopener" href="https://baike.baidu.com/item/%E5%B7%A5%E4%BD%9C%E8%AE%B0%E5%BF%86/5197761">working memory</a>. Once you hit that limit, understanding anything gets dramatically harder.</p>
+<p><em>Imagine you’re asked to fix a bug in a completely unfamiliar project. You’re told a really smart developer wrote it before you, using fancy architectures, trendy libraries, and cutting-edge techniques. Simply put,</em> <strong>the previous developer handed you a huge cognitive load.</strong></p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412302151603.png" alt="Cognitive Load"></p>
+<p>We should minimize cognitive load in our projects as much as possible.</p>
+<h2 id="Types-of-cognitive-load"><a href="#Types-of-cognitive-load" class="headerlink" title="Types of cognitive load"></a>Types of cognitive load</h2><p><strong>Intrinsic:</strong> comes from the difficulty of the task itself. It is part of software development and cannot be reduced.</p>
+<p><strong>Extraneous:</strong> comes from how information is presented. It is usually caused by things unrelated to the task, like clever developer tricks, and we <em>can</em> get rid of it. The rest of this post is about extraneous cognitive load.</p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412302151224.png" alt="Intrinsic vs Extraneous"></p>
+<p>Let’s jump straight into concrete examples of extraneous cognitive load.</p>
+<hr>
+<p>We’ll track the level of confusion like this:</p>
+<p><code>🧠</code>: Fresh working memory, no cognitive load yet</p>
+<p><code>🧠++</code>: Two items loaded into working memory, cognitive load increasing (more <code>+</code> means heavier load)</p>
+<p><code>🤯</code>: More than 4 items loaded into working memory (overflow!)</p>
+<blockquote>
+<p>Our brains are obviously much more complex and mysterious than this; this is just a rough model to show how cognitive load builds up.</p>
+</blockquote>
+<h2 id="Complex-conditionals"><a href="#Complex-conditionals" class="headerlink" title="Complex conditionals"></a>Complex conditionals</h2><figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> val &gt; someConstant <span class="comment">// 🧠+</span></span><br><span class="line">    &amp;&amp; (condition2 || condition3) <span class="comment">// 🧠+++, the first condition must be true, and either c2 or c3 must be true</span></span><br><span class="line">    &amp;&amp; (condition4 &amp;&amp; !condition5) &#123; <span class="comment">// 🤯, and right here our brain completely short-circuits</span></span><br><span class="line">    ...</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="Nested-ifs"><a href="#Nested-ifs" class="headerlink" title="Nested ifs"></a>Nested ifs</h2><figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> isValid &#123; <span class="comment">// 🧠+, at this step we only care about isValid</span></span><br><span class="line">    <span class="keyword">if</span> isSecure &#123; <span class="comment">// 🧠++, now we have to hold both isValid and isSecure in mind</span></span><br><span class="line">        stuff <span class="comment">// 🧠+++</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125; </span><br></pre></td></tr></table></figure>
+
+<p>Compare that with early returns:</p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> !isValid</span><br><span class="line">    <span class="keyword">return</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> !isSecure</span><br><span class="line">    <span class="keyword">return</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 🧠, we don&#x27;t have to remember what already returned; getting here means all checks passed</span></span><br><span class="line"></span><br><span class="line">stuff <span class="comment">// 🧠+</span></span><br></pre></td></tr></table></figure>
+
+<p>We can focus purely on the happy path and free working memory from tracking preconditions.</p>
+<h2 id="Inheritance-nightmare"><a href="#Inheritance-nightmare" class="headerlink" title="Inheritance nightmare"></a>Inheritance nightmare</h2><p>Suppose we’re asked to change something for admin users <code>🧠</code>:</p>
+<p><code>AdminController extends UserController extends GuestController extends BaseController</code></p>
+<p>Oh, part of the behavior lives in <code>BaseController</code>, let’s check it: <code>🧠+</code></p>
+<p><code>GuestController</code> introduces basic role handling: <code>🧠++</code></p>
+<p><code>UserController</code> overrides some of that behavior: <code>🧠+++</code></p>
+<p>Finally, we reach <code>AdminController</code>. Time to start coding! <code>🧠++++</code></p>
+<p>Oh, wait: there’s also a <code>SuperuserController</code> that extends <code>AdminController</code>. If we change <code>AdminController</code>, we might break subclasses inheriting from it, so we need to check <code>SuperuserController</code> first: <code>🤯</code></p>
+<p>Prefer composition over inheritance. I won’t repeat the full argument here; there are plenty of <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=hxGOiiR9ZKg">good resources</a> on this.</p>
+<h2 id="Too-many-small-methods-classes-or-modules"><a href="#Too-many-small-methods-classes-or-modules" class="headerlink" title="Too many small methods, classes, or modules"></a>Too many small methods, classes, or modules</h2><blockquote>
+<p><code>The terms methods, classes, and modules are interchangeable below.</code></p>
+</blockquote>
+<p>Rules like “methods should be under 15 lines” or “classes should always be small” have turned out to be wrong in practice.</p>
+<p><strong>Deep module:</strong> simple interface, complex functionality behind it.</p>
+<p><strong>Shallow module:</strong> interface is relatively complex compared to the tiny amount of functionality it provides.</p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412302152013.png" alt="Deep module"></p>
+<p>When a project has too many shallow modules, it becomes hard to follow. <strong>You don’t just have to remember what each module does; you also have to keep all the interactions between them in your head.</strong> To understand what one shallow module is for, you end up opening every related module first. <code>🤯</code></p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://baike.baidu.com/item/%E4%BF%A1%E6%81%AF%E9%9A%90%E8%97%8F/3230616">Information hiding</a> matters a lot, and shallow modules barely hide any complexity.</p>
+</blockquote>
+<p>I have two side projects, each around 5,000 lines of code. The first has 80 shallow classes; the second has just 7 deep classes. I hadn’t touched either of them for a year and a half.</p>
+<p>When I came back to maintain them, reconstructing how those 80 classes in the first project interacted was brutal. I had to rebuild a huge mental model before writing a single line. The second project clicked right away because it only had a few deep classes with simple interfaces.</p>
+<blockquote>
+<p>The best components are those that provide powerful functionality yet have simple interfaces.</p>
+<p><strong>John K. Ousterhout</strong></p>
+</blockquote>
+<p>UNIX I&#x2F;O has a very simple interface, with just five basic calls:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">open(path, flags, permissions)</span><br><span class="line">read(fd, buffer, count)</span><br><span class="line">write(fd, buffer, count)</span><br><span class="line">lseek(fd, offset, referencePosition)</span><br><span class="line">close(fd)</span><br></pre></td></tr></table></figure>
+
+<p>Modern implementations behind that interface span <strong>hundreds of thousands of lines of code</strong>. Despite all that underlying complexity, the interface is simple, so it’s easy to use.</p>
+<blockquote>
+<p>This deep-module example comes from John K. Ousterhout’s book <a target="_blank" rel="noopener" href="https://web.stanford.edu/~ouster/cgi-bin/book.php"><em>A Philosophy of Software Design</em></a>, which explains the nature of complexity in software and pairs well with David Parnas’s classic paper <a target="_blank" rel="noopener" href="https://www.win.tue.nl/~wstomv/edu/2ip30/references/criteria_for_modularization.pdf"><em>On the Criteria to Be Used in Decomposing Systems into Modules</em></a>. Both are must-reads. Further reading: <a target="_blank" rel="noopener" href="https://qntm.org/clean"><em>It’s probably time to stop recommending Clean Code</em></a>, <a target="_blank" rel="noopener" href="https://copyconstruct.medium.com/small-functions-considered-harmful-91035d316c29"><em>Small Functions considered Harmful</em></a>.</p>
+</blockquote>
+<p>P.S. If you think I’m arguing for bloated “God objects” that do everything, you’ve missed the point.</p>
+<h2 id="Shallow-modules-and-SRP"><a href="#Shallow-modules-and-SRP" class="headerlink" title="Shallow modules and SRP"></a>Shallow modules and SRP</h2><p>Too often, we follow the vague slogan “a module should do only one thing” and end up creating piles of shallow modules. What even counts as “one thing”? Instantiating an object is “one thing,” right? By that logic, names like <a target="_blank" rel="noopener" href="https://minds.md/benji/frameworks">MetricsProviderFactoryFactory</a> seem perfectly reasonable. Yet when a class’s name and interface are harder to parse than its entire implementation, what kind of abstraction is that? Something has clearly gone wrong.</p>
+<blockquote>
+<p>Jumping back and forth between shallow components is exhausting; <a target="_blank" rel="noopener" href="https://blog.separateconcerns.com/2023-09-11-linear-code.html">linear thinking</a> is far more natural for human brains.</p>
+</blockquote>
+<p>We change software to serve users and stakeholders, and we are responsible to them.</p>
+<blockquote>
+<p>A module should be responsible to one, and only one, user or stakeholder.</p>
+</blockquote>
+<p>That’s the actual meaning of the Single Responsibility Principle (SRP). Simply put, if you introduce a bug in one place and people from two different business domains come complaining, you’ve violated SRP. It has nothing to do with how many lines or steps live inside a module.</p>
+<p>Even then, that phrasing still causes more harm than good, because even the same person can read it differently from one day to the next. A better way to think about SRP is through cognitive load: having to remember that “changing this module causes ripple effects across unrelated business flows” taxes your working memory. That’s all there is to it.</p>
+<h2 id="Too-many-shallow-microservices"><a href="#Too-many-shallow-microservices" class="headerlink" title="Too many shallow microservices"></a>Too many shallow microservices</h2><p>The shallow-vs.-deep module principle is scale-invariant: it applies just as much to microservice architectures. Too many shallow microservices hurt more than they help. The industry is already moving back toward “macroservices” (deeper services instead of shallow ones). One of the worst, hardest-to-fix failure modes is the “distributed monolith,” usually caused by slicing services far too thinly.</p>
+<p>I once consulted for a startup where a team of just five developers had built a product with 17(!) microservices. They were nearly 10 months behind schedule and still nowhere close to launch. Every new feature required changes across four or more services. Debugging integration issues became much harder. Both time-to-market and developer cognitive load were off the charts. <code>🤯</code></p>
+<p>Is that really the right way to handle uncertainty in a brand-new system? Getting logical boundaries right on day one is notoriously difficult. The smart move is to defer decisions as long as possible so you have more information when you make them. Once you lock in network boundaries upfront, changing them later is painful. Yet the team’s only justification for this architecture was: “FAANG proved microservices work.” <em>Wake up and stop living in a fantasy.</em></p>
+<p>In the famous <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Tanenbaum%E2%80%93Torvalds_debate">Tanenbaum–Torvalds debate</a>, Tanenbaum argued that Linux’s monolithic design was flawed and obsolete and should be replaced with a microkernel. In theory and aesthetically, microkernels look cleaner. In practice, thirty years later, the microkernel-based GNU Hurd is still in development, while monolithic Linux runs everywhere. The page you’re reading is powered by Linux; your smart kettle is powered by Linux (monolithic Linux).</p>
+<p>A well-designed monolith with cleanly isolated modules is often more flexible than a fleet of microservices, and it carries a fraction of the cognitive cost. Only when independent deployment genuinely matters (for example, when scaling engineering teams) should you start adding network boundaries between modules that might later become microservices.</p>
+<h2 id="Feature-rich-languages"><a href="#Feature-rich-languages" class="headerlink" title="Feature-rich languages"></a>Feature-rich languages</h2><p>Whenever our favorite programming language rolls out shiny new features, we get excited, spend time learning them, and rush to use them in our code.</p>
+<p>When a language has too many ways to do the same thing, you can easily burn half an hour tinkering with a few lines just to pick a feature. Even worse, when you come back to read that code months later, you have to replay that whole thought process all over again!</p>
+<p><strong>Not only do you have to understand a complex program, you also have to figure out why on earth you chose that specific feature to solve it.</strong> <code>🤯</code></p>
+<p>Rob Pike put it well:</p>
+<blockquote>
+<p>Reduce cognitive load by limiting the number of choices.</p>
+</blockquote>
+<p>Having language features is fine, as long as they are <em>orthogonal</em> (independent of one another, so they don’t interfere or collide in surprising ways).</p>
+<details>
+  <summary><b>Thoughts from an engineer with 20 years of C++ experience ⭐️</b></summary>
+  <br>
+  A few days ago, while browsing my RSS reader, I noticed roughly three hundred unread articles under my "C++" tag. I haven't read a single C++ article since last summer, and it feels amazing!<br><br>
+  I've used C++ for 20 years now, nearly two-thirds of my life. Most of that experience went into dealing with its darkest corners (all kinds of undefined behavior). It's non-transferable knowledge, and letting it all go feels strangely liberating.<br><br>
+  For instance, can you believe that <code>||</code> means two different things in <code>requires ((!P<T> || !Q<T>))</code> versus <code>requires (!(P<T> || Q<T>))</code>? The first is a constraint disjunction, while the second is an ordinary logical OR, and their behavior is not the same.<br><br>
+  Before C++20, for a trivial type, you couldn't just allocate storage and <code>memcpy</code> bytes into it, because that didn't actually start the object's lifetime. C++20 fixed this, yet the cognitive load of the language still went up instead of down.<br><br>
+  Cognitive load keeps growing even when problems get fixed. As a professional, I now have to know what was fixed, when it was fixed, and how things broke before the fix. Sure, C++ is great at supporting legacy code, which also means <b>we inherit</b> all the legacy quirks that come with it. Just last month a colleague asked me about some C++03 behavior. <code>🤯</code><br><br>
+  There used to be 20 ways to initialize an object. Then uniform initialization was added. Now we have 21 ways to initialize an object. By the way, does anyone remember the exact overload-resolution rules for selecting a constructor from an initializer list? Something about implicit conversions with the least information loss, <i>except if</i> the value is statically known, then... <code>🤯</code><br><br>
+  <b>None of this added cognitive load comes from the business task at hand or intrinsic domain complexity. It exists purely for historical reasons</b> (<i>extraneous cognitive load</i>).<br><br>
+  I had to set personal rules: if a line of code isn't immediately obvious and requires remembering a specific clause of the standard, it's better not to write it that way. By the way, the standard is roughly 1,500 pages long.<br><br>
+  <b>I'm not bashing C++.</b> I love the language. I'm just tired.
+</details>
+
+<h2 id="Business-logic-and-HTTP-status-codes"><a href="#Business-logic-and-HTTP-status-codes" class="headerlink" title="Business logic and HTTP status codes"></a>Business logic and HTTP status codes</h2><p>Suppose the backend returns the following status codes:</p>
+<p><code>401</code> means the JWT token has expired</p>
+<p><code>403</code> means insufficient permissions</p>
+<p><code>418</code> is a playful status meaning the server refuses to brew coffee because it’s a teapot (“I’m a teapot”)</p>
+<p>When a frontend developer integrates the login API, they have to load this mapping into their head:</p>
+<p><code>401</code> means JWT expired &#x2F;&#x2F; <code>🧠+</code>, okay, just keep that in mind for now</p>
+<p><code>403</code> means insufficient permissions &#x2F;&#x2F; <code>🧠++</code></p>
+<p><code>418</code> “I’m a teapot” &#x2F;&#x2F; <code>🧠+++</code></p>
+<p>Hopefully, the frontend developer creates some “numeric status -&gt; meaning” dictionary on their side so future teammates don’t have to reconstruct it mentally.</p>
+<p>Then QA joins the project: “Hey, I got a <code>403</code>. Does that mean the token expired or permissions are missing?”</p>
+<p><strong>QA can’t even test smoothly until they rebuild the mental model the backend developer invented.</strong></p>
+<p>Why force anyone to keep a custom status-code mapping in working memory? It’s much cleaner to decouple business details from the HTTP transport layer and return a self-describing error code right in the response body:</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;code&quot;</span><span class="punctuation">:</span> <span class="string">&quot;jwt_has_expired&quot;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>Now, frontend developer’s cognitive load: <code>🧠</code> (clean slate, zero extra load)</p>
+<p>QA engineer’s cognitive load: <code>🧠</code></p>
+<p>The same rule applies to magic numbers everywhere (in databases or anywhere else). <strong>Self-describing strings are almost always a better choice.</strong> We’re long past the era of squeezing bytes into 640K of RAM.</p>
+<blockquote>
+<p>Teams regularly waste hours debating the exact distinction between <code>401</code> and <code>403</code> and making judgment calls based on personal interpretation. Every new hire has to relearn that reasoning. Maybe you even wrote Architecture Decision Records (ADRs) to explain your choice, and still nobody reads them until something breaks. Drawing the line between “client error” and “server error” is straightforward enough; beyond that, the boundaries get blurry fast.</p>
+</blockquote>
+<p>P.S. Distinguishing between “authentication” and “authorization” is itself an unnecessary mental tax. Using simpler terms like <a target="_blank" rel="noopener" href="https://ntietz.com/blog/lets-say-instead-of-auth/">“login” and “permissions”</a> immediately lowers cognitive load.</p>
+<h2 id="Abusing-the-DRY-principle"><a href="#Abusing-the-DRY-principle" class="headerlink" title="Abusing the DRY principle"></a>Abusing the DRY principle</h2><p>Don’t Repeat Yourself is one of the first rules drilled into every software engineer. It gets ingrained so deeply that we develop zero tolerance for duplication, even for a few lines of code. As a general guideline, it’s solid. Taken to extremes, though, it piles on heavy cognitive load.</p>
+<p>Modern software is usually built from logically separate components, often spread across different repositories and services. In your push to remove every trace of duplication, you can end up tightly coupling components that had no business knowing about each other. Now a change in one place causes surprising breakage somewhere seemingly unrelated, and you lose the freedom to modify or replace a single component without rippling through the whole system. <code>🤯</code></p>
+<p>The exact same trap shows up inside a single monolith. You spot a surface-level similarity (one that may not hold up over time) and extract a shared abstraction too early. That forced abstraction makes the codebase harder to change and harder to extend.</p>
+<p>As Rob Pike put it:</p>
+<blockquote>
+<p>A little copying is better than a little dependency.</p>
+</blockquote>
+<p>Because we’re allergic to “reinventing the wheel,” we happily pull in huge, complex third-party libraries just to use a couple of tiny helpers we could have written ourselves in ten minutes.</p>
+<p><strong>Every dependency you pull in becomes part of your codebase.</strong> When something breaks in production, stepping through a 10+ layer stack trace inside someone else’s library is pure misery.</p>
+<h2 id="Tight-coupling-with-a-framework"><a href="#Tight-coupling-with-a-framework" class="headerlink" title="Tight coupling with a framework"></a>Tight coupling with a framework</h2><p>Frameworks are packed with “magic.” When we bind our code tightly to a framework, <strong>we force every future developer on the team to learn that magic first</strong>, and that ramp-up can take months. Frameworks are great for getting an MVP out the door in a few days, yet over the long haul they often introduce heavy complexity and cognitive load.</p>
+<p>Worse still, sooner or later a business requirement shows up that doesn’t fit the framework’s mold, and the framework starts fighting you at every turn. Before long, teams fork the framework and maintain a custom internal version. Imagine the cognitive load dumped on a new hire who now has to learn your <em>forked</em> framework just to ship a feature. <code>🤯</code></p>
+<p><strong>That doesn’t mean you should build everything from scratch!</strong></p>
+<p>You can structure your code to stay independent of any specific framework. Instead of stuffing your business logic inside the framework, keep your core logic framework-agnostic and call into framework components from the edges, treating the framework like a library instead of a cage. That way, new developers can jump into the business logic on day one without having to master framework internals first.</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://minds.md/benji/frameworks"><em>Why I Hate Frameworks</em></a></p>
+</blockquote>
+<h2 id="Hexagonal-Onion-architecture"><a href="#Hexagonal-Onion-architecture" class="headerlink" title="Hexagonal &#x2F; Onion architecture"></a>Hexagonal &#x2F; Onion architecture</h2><p>In software engineering, architectural diagrams like these have a certain appeal.</p>
+<p>For years, I was a vocal advocate of Onion Architecture. I used it across multiple projects and pushed other teams to adopt it too. The result? Complexity ballooned, and the file count doubled overnight. Half the time, we felt like we were writing endless glue code. Every requirement change forced edits across multiple layers of abstraction, turning development into a tedious grind. <code>🤯</code></p>
+<p>Jumping from call to call to trace a bug quickly is needed for fast debugging. With layers upon layers of indirection, pinpointing a failure means chasing a branching trail of seemingly unrelated interfaces, and every hop eats up working memory. <code>🤯</code></p>
+<p>It sounds intuitive on paper, yet every time we actually applied it, the costs outweighed the benefits. In the end, we dropped Onion Architecture altogether in favor of plain, time-tested Dependency Inversion. <strong>No ports and adapters to memorize, no extra horizontal abstraction layers, and none of the extraneous cognitive load that comes with them.</strong></p>
+<blockquote>
+<p>Don’t add abstraction layers for the sake of “architecture.” Add them only when you have a real, concrete need for extensibility. <strong><a target="_blank" rel="noopener" href="https://blog.jooq.org/why-you-should-not-implement-layered-architecture">Layers of abstraction aren’t free of charge</a>; they cost working memory.</strong></p>
+</blockquote>
+<p>If you think all those layers will let you easily swap out your database or core dependencies someday, think again. Changing storage engines is painful for plenty of reasons, and trust me, the data-access abstraction is the least of your worries. At best, it might save 10% of the migration effort (if that); the real killers are incompatible data models, wire protocols, distributed-systems edge cases, and <a target="_blank" rel="noopener" href="https://www.hyrumslaw.com/">implicit interfaces (Hyrum’s Law)</a>. <strong>Why pay a daily tax in cognitive load for an insurance policy that won’t even pay out?</strong> Most of the time, you’ll never swap out that core dependency anyway.</p>
+<p>Yes, these layered styles helped nudge applications away from “database-centric” designs toward “infrastructure-independent” core logic, but that idea isn’t unique to them.</p>
+<p>These architectures aren’t basic principles; they’re opinionated derivations built on top of simpler foundations. Why commit to someone else’s opinions when you can stick directly to the basics: Dependency Inversion, managing cognitive load, and information hiding? (<a target="_blank" rel="noopener" href="https://github.com/zakirullin/cognitive-load/discussions/24">Discussion</a>)</p>
+<h2 id="Domain-Driven-Design-DDD"><a href="#Domain-Driven-Design-DDD" class="headerlink" title="Domain-Driven Design (DDD)"></a>Domain-Driven Design (DDD)</h2><p>Even though Domain-Driven Design (DDD) is widely misunderstood, parts of it are genuinely valuable.</p>
+<p>Saying “we write our code in DDD” is actually a bit odd, because DDD is primarily about the <strong>problem space</strong>, not the <strong>solution space</strong>.</p>
+<blockquote>
+<p>Note:</p>
+<ul>
+<li><p><strong>Problem space:</strong> the business domain itself, meaning the real-world problems and requirements you’re trying to solve.</p>
+</li>
+<li><p><strong>Solution space:</strong> the engineering design and technical implementation built to solve those problems.</p>
+</li>
+</ul>
+</blockquote>
+<p>Ubiquitous language, domains, bounded contexts, aggregates, and event storming all live in the problem space. They help us understand the business and draw clean boundaries, giving developers, domain experts, and business stakeholders a shared language. Yet teams routinely focus on solution-space details (folder layouts, services, repositories) while missing DDD’s actual value in the problem space.</p>
+<p>Your personal interpretation of DDD is almost certainly idiosyncratic and subjective. If you organize your codebase around that personal interpretation (piling on extraneous cognitive load), every future developer who touches it is set up to fail. <code>🤯</code></p>
+<h2 id="Examples"><a href="#Examples" class="headerlink" title="Examples"></a>Examples</h2><ul>
+<li>“Our architecture is a boring CRUD app: a <a target="_blank" rel="noopener" href="https://danluu.com/simple-architectures/">Python monolith backed by Postgres</a>.”</li>
+<li>How Instagram scaled to 14 million users with just <a target="_blank" rel="noopener" href="https://read.engineerscodex.com/p/how-instagram-scaled-to-14-million">3 engineers</a>.</li>
+<li>The companies that made us say “wow, these people are <a target="_blank" rel="noopener" href="https://kenkantzer.com/learnings-from-5-years-of-tech-startup-code-audits/">really smart</a>“ largely failed.</li>
+<li>One function ties the whole system together. If you want to see how the system works, <a target="_blank" rel="noopener" href="https://www.infoq.com/presentations/8-lines-code-refactoring">read it</a>.</li>
+</ul>
+<p>These architectures are boring, easy to understand, and approachable without melting anyone’s brain.</p>
+<p>Invite junior developers to your architecture reviews. They will quickly point out the parts of your codebase that demand too much mental gymnastics.</p>
+<h2 id="Cognitive-load-in-familiar-projects"><a href="#Cognitive-load-in-familiar-projects" class="headerlink" title="Cognitive load in familiar projects"></a>Cognitive load in familiar projects</h2><blockquote>
+<p>The problem is that familiarity is not simplicity. They <em>feel</em> the same (both let you move through code easily), but for very different reasons. Every “clever” (read: self-indulgent) or non-idiomatic trick you use puts real pain on the next person trying to learn it. Once they’ve suffered through learning it, it feels easy to them too. That’s why it’s so hard to see how to simplify code you already know well, and why I always ask the “new kid” to review code before it sets in their head!</p>
+<p>Chances are the previous authors built up that giant mess one small step at a time, and you’re the first person trying to swallow it all at once.</p>
+<p>In my classes, I tell the story of a massive SQL stored procedure we once encountered with a giant <code>WHERE</code> clause spanning hundreds of lines of conditions. Someone asked how anyone could let it get that bad. I told them: “When there were two or three conditions, adding one more didn’t seem to hurt. When there were twenty or thirty, adding one more still didn’t seem to matter!”</p>
+<p>Nothing in a codebase exerts a “simplifying force” except deliberate human effort. Simplification takes work, and people rarely make time for it.</p>
+</blockquote>
+<p>Once you’ve internalized a project’s mental model into long-term memory, you stop feeling its cognitive load.</p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412302152104.png" alt="img"></p>
+<p>The more mental models a newcomer has to learn, the longer it takes them to become productive.</p>
+<p>Whenever someone new joins your project, pay attention to their confusion (pair programming helps a lot here). If they stay stuck in confusion for more than 40 minutes, your code needs work.</p>
+<p>When you keep cognitive load low, new engineers can start contributing meaningful code within their first few hours.</p>
+<h2 id="Conclusion"><a href="#Conclusion" class="headerlink" title="Conclusion"></a>Conclusion</h2><p>Imagine that what we concluded in chapter two turned out not to be true. If that were the case, then the conclusion we just dismissed, along with the one we treated as valid in the previous chapter, might also turn out to be wrong. <code>🤯</code></p>
+<p>Feel that? Not only did you have to jump back through the article to make sense of it (shallow modules!), the paragraph itself was a knot to untangle. We just injected pointless cognitive load straight into your head. <strong>Please don’t do that to your teammates.</strong></p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412302152430.png" alt="img"></p>
+<p>Eliminate every bit of cognitive load that doesn’t belong to the work itself.</p>
+<hr>
+<details>
+  <summary><b>Cognitive load and interruptions</b></summary>
+  <img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412302153832.jpeg"><br>
+</details>
+<details>
+  <summary><b>Coding principles and experience</b></summary>
+  <img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412302153285.png"><br>
+</details>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/en/tags/Cognitive-Load/" rel="tag"><i class="fa fa-tag"></i> Cognitive Load</a>
+              <a href="/en/tags/Technical-Debt/" rel="tag"><i class="fa fa-tag"></i> Technical Debt</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/en/2024/07/13/some-thoughts-on-how-to-learn/" rel="prev" title="Methodology: Some Thoughts on How to Learn">
+                  <i class="fa fa-angle-left"></i> Methodology: Some Thoughts on How to Learn
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/en/2025/06/14/adding-vectors-to-image-search/" rel="next" title="I Added Vectors to My Image Search, Then Found It Wasn't Enough">
+                  I Added Vectors to My Image Search, Then Found It Wasn't Enough <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments giscus-container"><script src="https://giscus.app/client.js" data-repo="ryanmeowy/comments4blog" data-repo-id="R_kgDOK362Uw" data-category="Announcements" data-category-id="DIC_kwDOK362U84DFxo3" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Ryan</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"default"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js","integrity":"sha256-WB7X10vZBI0OOpE2OSfXLvIpQtdyJUayf3zCnjU5Drg="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+  <script src="/js/third-party/fancybox.js"></script>
+
+
+
+  
+
+
+
+
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.0.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicont.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha256-5eIC48iZUHmSlSUz9XtjRyK2mzQkHScZY1WdMaoz74E=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"ryanyang.cn","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.21.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":true,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="A couple of days ago I read a post titled I Had to Bury My Talent in Yesterday. When I first saw the title, I assumed it was more of the usual “will AI replace programmers?” talk. We’ve seen that topi">
+<meta property="og:type" content="article">
+<meta property="og:title" content="When You Start Building Your Own Replacement">
+<meta property="og:url" content="https://ryanyang.cn/en/2026/09/16/when-you-start-building-your-own-replacement/index.html">
+<meta property="og:site_name" content="Low Gravity">
+<meta property="og:description" content="A couple of days ago I read a post titled I Had to Bury My Talent in Yesterday. When I first saw the title, I assumed it was more of the usual “will AI replace programmers?” talk. We’ve seen that topi">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-09-15T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T15:24:52.945Z">
+<meta property="article:author" content="Ryan">
+<meta property="article:tag" content="AI">
+<meta property="article:tag" content="Career">
+<meta property="article:tag" content="Personal Growth">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://ryanyang.cn/en/2026/09/16/when-you-start-building-your-own-replacement/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://ryanyang.cn/en/2026/09/16/when-you-start-building-your-own-replacement/","path":"/en/2026/09/16/when-you-start-building-your-own-replacement/","title":"When You Start Building Your Own Replacement"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>When You Start Building Your Own Replacement | Low Gravity</title>
+  
+
+
+
+
+
+
+
+<link rel="alternate" hreflang="en" href="https://ryanyang.cn/en/2026/09/16/when-you-start-building-your-own-replacement/">
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2026/09/16/%E5%BD%93%E4%B8%80%E4%B8%AA%E4%BA%BA%E5%BC%80%E5%A7%8B%E4%BA%B2%E6%89%8B%E5%88%B6%E9%80%A0%E8%87%AA%E5%B7%B1%E7%9A%84%E6%9B%BF%E4%BB%A3%E8%80%85/">
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Low Gravity</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">Solving problems with algorithms, expressing ideas in code.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/en/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/en/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tags"><a href="/en/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/en/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li><li class="menu-item menu-item-archives"><a href="/en/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archives</a></li>
+  </ul>
+</nav>
+
+
+
+<div class="lang-switch" role="group" aria-label="Language"><a class="lang-switch-item" href="/2026/09/16/当一个人开始亲手制造自己的替代者/" hreflang="zh-CN" title="中文">中</a><span class="lang-switch-item is-current" aria-current="true" title="English">EN</span></div>
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#Keeping-the-job-losing-the-craft"><span class="nav-number">1.</span> <span class="nav-text">Keeping the job, losing the craft</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Knowing-you%E2%80%99re-digging-your-own-grave-and-still-unable-to-stop"><span class="nav-number">2.</span> <span class="nav-text">Knowing you’re digging your own grave, and still unable to stop</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#When-juniors-no-longer-write-that-%E2%80%9C500-line-garbage-function%E2%80%9D"><span class="nav-number">3.</span> <span class="nav-text">When juniors no longer write that “500-line garbage function”</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Who-ends-up-holding-the-strongest-intelligence"><span class="nav-number">4.</span> <span class="nav-text">Who ends up holding the strongest intelligence?</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">Ryan</p>
+  <div class="site-description" itemprop="description">Search. Build. Explore.</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/en/archives/">
+          <span class="site-state-item-count">29</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/en/categories/">
+        <span class="site-state-item-count">12</span>
+        <span class="site-state-item-name">categories</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/en/tags/">
+        <span class="site-state-item-count">47</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/ryanmeowy" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;ryanmeowy" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:ryanxys@gmail.com" title="E-Mail → mailto:ryanxys@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://ryanyang.cn/en/2026/09/16/when-you-start-building-your-own-replacement/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Ryan">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Low Gravity">
+      <meta itemprop="description" content="Search. Build. Explore.">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="When You Start Building Your Own Replacement | Low Gravity">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          When You Start Building Your Own Replacement
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2026-09-16 00:00:00" itemprop="dateCreated datePublished" datetime="2026-09-16T00:00:00+08:00">2026-09-16</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">In</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/en/categories/Personal-Reflections/" itemprop="url" rel="index"><span itemprop="name">Personal Reflections</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>A couple of days ago I read a post titled <em>I Had to Bury My Talent in Yesterday</em>.</p>
+<p>When I first saw the title, I assumed it was more of the usual “will AI replace programmers?” talk. We’ve seen that topic nonstop for two years now: how many years programmers have left, which jobs are most at risk, whether everyone will just end up managing Agents. It’s exhausting.</p>
+<p>I kept reading anyway, and pretty quickly realized it felt different. The author writes GPU kernels at DeepSeek and worked directly on the core Attention kernel.</p>
+<p>He isn’t standing on the shore watching the tide rise; he’s the one digging the channel to let the water in. Even worse, he can see clearly what’s happening: the code he’s writing right now is helping AI learn how to replace him that much faster.</p>
+<span id="more"></span>
+
+<h2 id="Keeping-the-job-losing-the-craft"><a href="#Keeping-the-job-losing-the-craft" class="headerlink" title="Keeping the job, losing the craft"></a>Keeping the job, losing the craft</h2><p>In the post, the author makes a straightforward call: he probably won’t end up “unemployed,” but he’ll likely have to “change trades.” There’s a big gap between those two things.</p>
+<p>When people talk about AI disruption, they usually shrink the question down to “will I still have a paycheck?” A more likely outcome is that the headcount is still there and you still have a seat, except the day-to-day work feels completely different.</p>
+<p>Before, you spent half your day reading flame graphs, tuning CUDA, reworking low-level code, and running benchmarks. Going forward, an Agent will probably do eighty or ninety percent of that first pass, while you step back to write specs, review what it produces, and handle the edge cases it can’t solve.</p>
+<p>To a manager, that looks like productivity taking off. For an individual, it doesn’t feel the same. If you only wrote code to pay the bills, handing the heavy lifting to AI sounds great. But what if you actually enjoy writing code? What if you like untangling a messy system piece by piece, or cutting an endpoint’s latency from 500ms down to 80ms with your own hands? Being told “you don’t need to do this yourself anymore” takes something real away from you.</p>
+<p>The original post’s knitting analogy gets this right. After knitting machines spread, an experienced tailor’s eye still mattered. One touch tells them which yarn is good, one look tells them which cut works, and they can run the machine much better than an amateur. Even so, those slow afternoons by the window, knitting a sweater stitch by stitch, really are gone.</p>
+<p>That’s the part of “burying my talent in yesterday” that hits hardest. Your talent didn’t suddenly lose its value; the era just won’t let you use it the old way anymore.</p>
+<h2 id="Knowing-you’re-digging-your-own-grave-and-still-unable-to-stop"><a href="#Knowing-you’re-digging-your-own-grave-and-still-unable-to-stop" class="headerlink" title="Knowing you’re digging your own grave, and still unable to stop"></a>Knowing you’re digging your own grave, and still unable to stop</h2><p>The strangest part of all this is an acceleration nobody can pause.</p>
+<p>The author knows the loop better than anyone: the harder he pushes his kernels, the faster the model trains and runs inference, and the faster the base model improves. And the smarter the model gets, the sooner it learns to write those kernels itself.</p>
+<p>Every day, he is polishing his own replacement by hand.</p>
+<p>Can you stop? No. If you don’t use the tools, your teammates will. If you don’t write the code, competitors will. Refusing on your own won’t slow things down by half a second; it just makes sure you’re the first person thrown off the train.</p>
+<p>I feel that same pull myself. Lately I’ve been trying out all kinds of Agents and AI coding tools. Honestly, it’s not mostly because I think they’re fun. Most of the time it’s a nagging sense of urgency: workflows are changing fast, and if you don’t keep up, you fall behind. Instead of standing still and debating whether I like this shift, I’d rather jump in, see where these tools actually hold up, see what work they take over, and find where a human still has to clean up the mess. As for whether I’ll ever feel completely comfortable working this way, I’ll just have to see as I go.</p>
+<h2 id="When-juniors-no-longer-write-that-“500-line-garbage-function”"><a href="#When-juniors-no-longer-write-that-“500-line-garbage-function”" class="headerlink" title="When juniors no longer write that “500-line garbage function”"></a>When juniors no longer write that “500-line garbage function”</h2><p>Programmers used to be expensive because there was a wide, costly gap between an idea in someone’s head and working software in production. Taking a requirement from a doc to live traffic meant walking through design, coding, integration, deployment, and debugging step by step.</p>
+<p>AI is filling in that gap fast. Once writing the code stops being the hard part, the value shrinks toward the two ends: upstream, deciding <em>what</em> to build; downstream, telling whether what got built is actually right.</p>
+<p>There’s a disconnect in this that I still can’t figure out: <strong>if a junior engineer lets AI write all their code from day one, where do they build the intuition to judge whether AI’s output is any good?</strong></p>
+<p>A lot of engineering taste and instinct can’t be learned from books. You build it line by line from writing your own code, and from real production outages blowing up in your face. You only really understand why decoupling matters after you’ve written a tangled 500-line mess of a function yourself and wanted to cry at your own code. You only develop a radar while reading code, knowing you can’t call it done just because the demo runs, after you’ve been paged at 3 a.m. to untangle data inconsistencies, deadlocks, broken idempotency, and missing indexes.</p>
+<p>Software engineering may be heading into a weird phase. Before, if someone didn’t have the fundamentals, there were plenty of things they simply couldn’t build; their limits were obvious. Now, regardless of skill level, anyone who can hit Enter can put together a system that looks convincing on the surface. Once getting something to run becomes cheap, having built something stops proving anything about a person’s engineering foundations.</p>
+<h2 id="Who-ends-up-holding-the-strongest-intelligence"><a href="#Who-ends-up-holding-the-strongest-intelligence" class="headerlink" title="Who ends up holding the strongest intelligence?"></a>Who ends up holding the strongest intelligence?</h2><p>Near the end, the post zooms out from personal careers to a bigger question. Once AI becomes the basic tool of production, the main issue stops being “how strong can it get?” and becomes “who can afford to use it?”</p>
+<p>If the strongest models stay locked inside a few giant companies forever, AI won’t automatically benefit everyone. It could just as easily widen the wealth gap dramatically. Once one organization holds a model a full generation ahead of everyone else, it can write code, run R&amp;D, model markets, and ship products at a completely different speed. Outsiders simply can’t catch up to that kind of compounding Matthew effect.</p>
+<p>That’s why I relate to the author’s insistence on keeping AI “open, affordable, and accessible.” I’m not saying every company should be pressured into open-sourcing everything for free, but privately I really hope there will always be strong open models on the table. If intelligence becomes a basic utility like water, electricity, and the internet, then “who controls the strongest intelligence” stops being just a business question.</p>
+<hr>
+<p>By the time I finished reading, I wasn’t actually that anxious about when AI will code better than me. That day is coming sooner or later, and nobody can stop it.</p>
+<p>What I care about more is this: once the craft I spent years practicing stops being scarce, can I build new judgment for the new game? And as I hand over most of the keyboard, can I keep from handing over the habit of breaking down problems and questioning the results?</p>
+<p>Life goes on as usual, and I’ll keep using the new tools. Every once in a while, looking back, I just know clearly that some of the things that used to give me the deepest sense of accomplishment really belong to yesterday.</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/en/tags/AI/" rel="tag"><i class="fa fa-tag"></i> AI</a>
+              <a href="/en/tags/Career/" rel="tag"><i class="fa fa-tag"></i> Career</a>
+              <a href="/en/tags/Personal-Growth/" rel="tag"><i class="fa fa-tag"></i> Personal Growth</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/en/2026/09/15/i-had-to-bury-my-talent-in-yesterday/" rel="prev" title="[Repost] I Had to Bury My Talent in Yesterday">
+                  <i class="fa fa-angle-left"></i> [Repost] I Had to Bury My Talent in Yesterday
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/en/2026/11/01/put-the-subagent-back-in-the-main-loop/" rel="next" title="Put the Subagent Back in the Main Loop">
+                  Put the Subagent Back in the Main Loop <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments giscus-container"><script src="https://giscus.app/client.js" data-repo="ryanmeowy/comments4blog" data-repo-id="R_kgDOK362Uw" data-category="Announcements" data-category-id="DIC_kwDOK362U84DFxo3" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Ryan</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"default"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js","integrity":"sha256-WB7X10vZBI0OOpE2OSfXLvIpQtdyJUayf3zCnjU5Drg="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+  <script src="/js/third-party/fancybox.js"></script>
+
+
+
+  
+
+
+
+
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
+
+</body>
+</html>

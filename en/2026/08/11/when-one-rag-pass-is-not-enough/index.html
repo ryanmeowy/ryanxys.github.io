@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.0.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicont.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha256-5eIC48iZUHmSlSUz9XtjRyK2mzQkHScZY1WdMaoz74E=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"ryanyang.cn","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.21.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":true,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="Anchr started out with a single traditional RAG pipeline: the user asks a question, the system searches for relevant passages, reranks them, feeds the top few chunks to the model, and generates an ans">
+<meta property="og:type" content="article">
+<meta property="og:title" content="When One RAG Pass Isn&#39;t Enough: Iterating on Agent RAG in Anchr">
+<meta property="og:url" content="https://ryanyang.cn/en/2026/08/11/when-one-rag-pass-is-not-enough/index.html">
+<meta property="og:site_name" content="Low Gravity">
+<meta property="og:description" content="Anchr started out with a single traditional RAG pipeline: the user asks a question, the system searches for relevant passages, reranks them, feeds the top few chunks to the model, and generates an ans">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-08-10T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T15:24:07.339Z">
+<meta property="article:author" content="Ryan">
+<meta property="article:tag" content="Java">
+<meta property="article:tag" content="RAG">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="State Machine">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://ryanyang.cn/en/2026/08/11/when-one-rag-pass-is-not-enough/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://ryanyang.cn/en/2026/08/11/when-one-rag-pass-is-not-enough/","path":"/en/2026/08/11/when-one-rag-pass-is-not-enough/","title":"When One RAG Pass Isn't Enough: Iterating on Agent RAG in Anchr"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>When One RAG Pass Isn't Enough: Iterating on Agent RAG in Anchr | Low Gravity</title>
+  
+
+
+
+
+
+
+
+<link rel="alternate" hreflang="en" href="https://ryanyang.cn/en/2026/08/11/when-one-rag-pass-is-not-enough/">
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2026/08/11/%E4%B8%80%E6%AC%A1%20RAG%20%E4%B8%8D%E5%A4%9F%E6%80%8E%E4%B9%88%E5%8A%9E%EF%BC%9AAnchr%20%E8%BF%AD%E4%BB%A3%20Agent%20RAG%20%E7%9A%84%E8%BF%87%E7%A8%8B/">
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Low Gravity</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">Solving problems with algorithms, expressing ideas in code.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/en/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/en/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tags"><a href="/en/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/en/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li><li class="menu-item menu-item-archives"><a href="/en/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archives</a></li>
+  </ul>
+</nav>
+
+
+
+<div class="lang-switch" role="group" aria-label="Language"><a class="lang-switch-item" href="/2026/08/11/一次 RAG 不够怎么办：Anchr 迭代 Agent RAG 的过程/" hreflang="zh-CN" title="中文">中</a><span class="lang-switch-item is-current" aria-current="true" title="English">EN</span></div>
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#Cranking-up-Top-K-still-won%E2%80%99t-tell-you-what-to-search-next"><span class="nav-number">1.</span> <span class="nav-text">Cranking up Top-K still won’t tell you what to search next</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Getting-tool-calling-to-run-is-easy-the-edge-case-rules-pile-up-fast"><span class="nav-number">2.</span> <span class="nav-text">Getting tool calling to run is easy; the edge-case rules pile up fast</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#The-backend-has-to-keep-the-ledger-of-what-the-model-has-seen"><span class="nav-number">3.</span> <span class="nav-text">The backend has to keep the ledger of what the model has seen</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#If-hitting-the-limit-just-throws-an-error-all-the-prior-work-goes-to-waste"><span class="nav-number">4.</span> <span class="nav-text">If hitting the limit just throws an error, all the prior work goes to waste</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Once-runs-take-tens-of-seconds-you-can%E2%80%99t-bind-them-to-the-browser-connection"><span class="nav-number">5.</span> <span class="nav-text">Once runs take tens of seconds, you can’t bind them to the browser connection</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Why-we-kept-fixed-RAG-anyway"><span class="nav-number">6.</span> <span class="nav-text">Why we kept fixed RAG anyway</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">Ryan</p>
+  <div class="site-description" itemprop="description">Search. Build. Explore.</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/en/archives/">
+          <span class="site-state-item-count">29</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/en/categories/">
+        <span class="site-state-item-count">12</span>
+        <span class="site-state-item-name">categories</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/en/tags/">
+        <span class="site-state-item-count">47</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/ryanmeowy" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;ryanmeowy" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:ryanxys@gmail.com" title="E-Mail → mailto:ryanxys@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://ryanyang.cn/en/2026/08/11/when-one-rag-pass-is-not-enough/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Ryan">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Low Gravity">
+      <meta itemprop="description" content="Search. Build. Explore.">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="When One RAG Pass Isn't Enough: Iterating on Agent RAG in Anchr | Low Gravity">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          When One RAG Pass Isn't Enough: Iterating on Agent RAG in Anchr
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2026-08-11 00:00:00" itemprop="dateCreated datePublished" datetime="2026-08-11T00:00:00+08:00">2026-08-11</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">In</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/en/categories/AI-Engineering/" itemprop="url" rel="index"><span itemprop="name">AI Engineering</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>Anchr started out with a single traditional RAG pipeline: the user asks a question, the system searches for relevant passages, reranks them, feeds the top few chunks to the model, and generates an answer with citations.</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">User question → Retrieval → Rerank → Build context → Generate answer</span><br></pre></td></tr></table></figure>
+
+<p>For most factual questions, that pipeline is plenty. Ask “what happens to the old index after a document is re-parsed?” and as long as the knowledge base covers it, a single search pulls up the core material. The model just has to organize it into a clear answer.</p>
+<p>But some questions don’t work like that:</p>
+<blockquote>
+<p>Find everything across the design docs related to task recovery, then compare what happens on process restart, network disconnect, and user-initiated cancellation.</p>
+</blockquote>
+<p>You can’t piece that answer together from a handful of pre-fetched chunks. The first search might only surface the notes on Agent run recovery. Reading further, you find it also involves async tasks (<code>Task</code>). Looking up <code>Task</code> brings up the distinction between in-process state and persisted state. By the time you cross-check deployment constraints at the end, your understanding of “recovery” looks nothing like what you started with on round one.</p>
+<p>What you search next depends entirely on what you just read. Anchr’s Agent RAG was built for this kind of problem.</p>
+<span id="more"></span>
+
+<h2 id="Cranking-up-Top-K-still-won’t-tell-you-what-to-search-next"><a href="#Cranking-up-Top-K-still-won’t-tell-you-what-to-search-next" class="headerlink" title="Cranking up Top-K still won’t tell you what to search next"></a>Cranking up Top-K still won’t tell you what to search next</h2><p>In traditional RAG, retrieval happens before generation, and it’s usually a single pass. Not enough material? The obvious move is to raise the candidate count (Top-K) from 10 to 30 or 50, hoping a bigger net will catch everything at once.</p>
+<p>If the relevant passages were already in that first recall pool, just ranked too low, raising Top-K actually helps. That’s not what’s happening in the “task recovery” question above. The user’s original prompt never mentions “lease,” “run snapshot,” or “single-instance.” Round one has no way to know it should reserve slots for them.</p>
+<p>Worse, widening the candidate pool pulls in noise along with it. Adjacent paragraphs from the same long document tend to hit together, so half of those 30 results end up repeating the same point. The model wastes effort picking through noise, and it still has no way to find a new angle to investigate.</p>
+<p>What we actually need is to split the actions apart: use search to find an entry point, then read sequentially to see the surrounding context. Once new leads show up, launch the next search.</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">Search &quot;Agent recovery&quot;</span><br><span class="line">        ↓</span><br><span class="line">Find Agent runtime notes</span><br><span class="line">        ↓</span><br><span class="line">Read on, discover async Task</span><br><span class="line">        ↓</span><br><span class="line">Pivot to searching Task state and recovery</span><br><span class="line">        ↓</span><br><span class="line">Cross-check runtime boundaries in deployment docs</span><br></pre></td></tr></table></figure>
+
+<p>So I gave the Agent two distinct tools: <strong>search</strong> for locating “where things are,” and <strong>sequential read</strong> for checking “what’s being said right before and after this spot.” Say a search hits this sentence:</p>
+<blockquote>
+<p>Once the new index generation finishes writing and passes visibility checks, promote it to the active version.</p>
+</blockquote>
+<p>The sensible next move is almost always to pull up the neighboring paragraphs: the one before might explain why you can’t overwrite in place, and the one after might cover when old versions get cleaned up. If you run another global semantic search instead, you can easily bounce straight into an unrelated “index versioning” section elsewhere in the docs.</p>
+<p>Of course, sequential reading needs a limit. A long document can split into hundreds of chunks; reading it cover to cover requires batching, summarizing, and merging. That kind of heavy work shouldn’t block an interactive Q&amp;A request. When that comes up, it belongs in an independent background job. The online Agent should only decide whether to hand it off to the background, never keep paging through a long file on its own.</p>
+<h2 id="Getting-tool-calling-to-run-is-easy-the-edge-case-rules-pile-up-fast"><a href="#Getting-tool-calling-to-run-is-easy-the-edge-case-rules-pile-up-fast" class="headerlink" title="Getting tool calling to run is easy; the edge-case rules pile up fast"></a>Getting tool calling to run is easy; the edge-case rules pile up fast</h2><p>The first version of the Agent loop was simple: the model takes the user’s question and a list of tools, and decides whether to search, read, or answer directly. The backend runs the tool, appends the result to context, and hands it back to the model for the next turn.</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Model decides → Execute tool → Append result → Back to model</span><br></pre></td></tr></table></figure>
+
+<p>Once that loop starts running, the problem stops being “how do I call a tool?” and turns into “what happens when five edge cases collide at once?”</p>
+<p>For instance, the model might emit several tool calls in a single response. If the backend runs them concurrently, the later calls are still operating on stale context from before the first call returned. If the first search already uncovers a new lead, those other pre-planned searches might not even make sense anymore. So in Anchr, tool calls go into a queue and execute serially, one by one. Before each call runs, the system re-checks the budget, checks for duplicates, and checks reading limits.</p>
+<p>Once execution is serial, you also have to stop the model from repeating the same call over and over. Right now we check the Tool Call ID (the unique identifier the model assigns to each call) first; if there isn’t one, we compare the tool name and arguments.</p>
+<p>Whatever you do, don’t deduplicate by semantic similarity here. If the model searches <code>agent recovery</code> in round one and <code>how agent run recover</code> in round two, they look similar on the surface, but that may well be a useful query rewrite. Calling another model just to judge whether two queries mean the same thing is slow, expensive, and unreliable. So the system only blocks exact duplicates. If the model keeps rephrasing the same search over and over, the overall budget cuts it off.</p>
+<p>Deduplication is just the tip of the iceberg. Edge cases pile up fast: what if the budget runs out with two tools still sitting in the queue? If the first tool throws an error, do the remaining ones still run? What if the model finishes writing an answer, only for backend validation to catch bad citation formatting? Add the fact that the user can click “Cancel” at any millisecond, and all that control logic quickly bleeds across model invocation, tool execution, and state persistence into an unreadable tangle.</p>
+<p>Eventually I refactored that whole layer into an explicit state machine. Not because every Agent needs a state machine, but because once execution order and termination rules get this complicated, you need a way to isolate and verify them on their own.</p>
+<p>Each step of the state machine only cares about three things: the current state, the event that just happened, and what to do next. Side-effecting I&#x2F;O (calling the model, searching documents) lives completely outside the state machine. Once an operation finishes, its result gets wrapped as a new event and fed back in.</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Current state + New event</span><br><span class="line">           ↓</span><br><span class="line">   Single state transition</span><br><span class="line">           ↓</span><br><span class="line">Next state + One pending action</span><br></pre></td></tr></table></figure>
+
+<p>Splitting it this way makes testing much easier. Want to test a tricky corner case like “8 tool calls already spent, usable evidence in hand, one search still left in the queue”? Just construct that state in memory, feed it to the state machine, and assert that it transitions cleanly to wrap-up. You don’t need to hit the LLM and search APIs eight times, or hope the model happens to wander down that branch. A state machine doesn’t shrink the number of branches, but it lets you see each one clearly and test it properly.</p>
+<p>Still, the state machine only governs “where to go next.” The Agent has another ledger to keep: over the course of this run, what material has it actually seen?</p>
+<h2 id="The-backend-has-to-keep-the-ledger-of-what-the-model-has-seen"><a href="#The-backend-has-to-keep-the-ledger-of-what-the-model-has-seen" class="headerlink" title="The backend has to keep the ledger of what the model has seen"></a>The backend has to keep the ledger of what the model has seen</h2><p>Tool calling returns structured arguments, but it’s still external input generated by a model. The backend can never trust it blindly.</p>
+<p>Say the user scoped this Q&amp;A session to just two documents: <em>System Design</em> and <em>Agent Design</em>. On some turn, the model hallucinates a completely different document ID and passes it to the read tool. The backend can’t query the database just because the ID came from a tool call. It has to verify that the document exists, that the current user has permission to view it, and that it falls inside the selected scope.</p>
+<p>We do put the document scope into the prompt to keep the model on track, but access control can never rely on prompts as a fallback. Every check you run on parameters coming from the frontend has to run on parameters coming from the model, including resource permissions and version filtering.</p>
+<p>Once unauthorized reads are blocked, the next constraint is what the final answer is allowed to cite.</p>
+<p>Traditional RAG feeds context to the model once, so citations obviously come from that single batch. An Agent runs multiple rounds of lookups:</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">First search → gets chunks A, B, C</span><br><span class="line">Read sequentially from A → gets D, E</span><br><span class="line">Second search → gets F, G</span><br><span class="line">Read sequentially from F → gets H</span><br></pre></td></tr></table></figure>
+
+<p>After a few rounds, the model has seen eight chunks, and the conversation history may still contain citation numbers left over from earlier turns. When the model drops a <code>[3]</code> into its final answer, how does the backend know whether <code>[3]</code> refers to a chunk retrieved in this run, a leftover citation from an earlier turn, or an ID the model made up on the spot?</p>
+<p>So in Anchr, whenever a tool returns document chunks, the backend logs an entry into a per-run ledger. In the codebase it’s called <code>Evidence Registry</code>, and its sole job is recording the document chunks this run actually retrieved. The final answer is only allowed to cite from this ledger.</p>
+<p>When the model submits its answer, the backend runs a strict check against the ledger: does the answer status match the citations? Are all cited IDs actually in the current registry? Is the inline citation syntax valid? If the registry only holds three chunks and the model cites <code>[5]</code>, the answer gets rejected outright.</p>
+<p>On the first rejection, the system feeds the exact validation error back to the model and gives it one shot to fix the answer using the evidence already in hand. If the second attempt still fails validation, the system stops arguing with it and falls back to a safe no-evidence response, rather than burning tokens trying to patch broken citations.</p>
+<p>Of course, this check only guarantees that the citation really came from material retrieved in this run. It cannot prove that the model actually understood the source text. A model can easily cite a real passage while dropping its preconditions. Inline citations exist so users can click straight back to the source and verify; they don’t make the model’s conclusion guaranteed fact.</p>
+<p>With the ledger built and citations checked, the Agent can now decide on its own to keep searching and reading. That immediately raises the next question: how long do we let it keep looking?</p>
+<h2 id="If-hitting-the-limit-just-throws-an-error-all-the-prior-work-goes-to-waste"><a href="#If-hitting-the-limit-just-throws-an-error-all-the-prior-work-goes-to-waste" class="headerlink" title="If hitting the limit just throws an error, all the prior work goes to waste"></a>If hitting the limit just throws an error, all the prior work goes to waste</h2><p>Traditional RAG is one search plus one generation, so latency is predictable. An Agent can chain turn after turn of model calls and tool runs. Without hard caps, a routine online question can easily turn into an endless research session.</p>
+<p>Right now Anchr’s default budget is: at most 12 model steps, 8 tool calls, 90 seconds total wall-clock time, and 30 seconds max per model call. We don’t just check the budget once at the start. Before every model call or tool execution, the system recalculates how much headroom is left.</p>
+<p>For example, if the total run cap is 90 seconds and 84 seconds have already elapsed, even though a normal model call gets a 30-second timeout, this final turn cannot be given 30 seconds: it gets 6 seconds at most. Otherwise the 90-second cap is meaningless, and one last slow request can blow right past it.</p>
+<p>Sequential reading has its own limit too. Once usable evidence is in hand, a single run is allowed at most two consecutive page-flips. On the third attempt to keep reading forward, the system steps in, refuses to load any more text, and forces the model to wrap up with what it already has. If a question truly needs reading a tens-of-thousands-of-words document end to end, it should have gone to a long-running background task from the start, not kept paging through an online Q&amp;A session.</p>
+<p>Setting caps only answers when to stop. The more practical question is what happens to the material we already found when a run hits its limit.</p>
+<p>Suppose the Agent ran several rounds of search, collected useful material in the <code>Evidence Registry</code>, and ran out of steps or seconds right before writing the final answer. If you throw a generic “execution failed” error to the frontend at that point, all that work is wasted.</p>
+<p>So the moment the budget runs dry, the system checks the ledger first:</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Budget exhausted</span><br><span class="line">  ├─ Ledger is empty → Tell the user not enough material was found</span><br><span class="line">  └─ Ledger has evidence → Strip all tools, force the model to answer using only what&#x27;s in hand</span><br></pre></td></tr></table></figure>
+
+<p>That second path is called <code>Evidence Finalizer</code> in the code. Once it enters this stage, all tools are taken away and no further planning is allowed; the input contains only the chunks logged in the current registry. Its job is straightforward: whether or not it found everything, synthesize what is already in hand and give the user something concrete. If the ledger is empty, never fabricate.</p>
+<p>If even this finalizer step fails (say the remaining few seconds aren’t enough for the model to finish generating, or the citations still fail validation), the system returns a degraded status (“found partial material, failed to generate a final answer”) instead of pretending it succeeded normally. In Anchr, “found nothing,” “found material but didn’t finish the answer,” and “delivered a verifiable answer” are three distinct business outcomes.</p>
+<p>Between budget controls and forced wrap-up, we keep single runs within tens of seconds. Even tens of seconds feels long in a browser, though, which meant rethinking the relationship between the browser connection and the backend job.</p>
+<h2 id="Once-runs-take-tens-of-seconds-you-can’t-bind-them-to-the-browser-connection"><a href="#Once-runs-take-tens-of-seconds-you-can’t-bind-them-to-the-browser-connection" class="headerlink" title="Once runs take tens of seconds, you can’t bind them to the browser connection"></a>Once runs take tens of seconds, you can’t bind them to the browser connection</h2><p>Traditional RAG takes a few seconds, so the user asks and waits. An Agent routinely runs for tens of seconds across multiple rounds of searching, reading, and reasoning. If the UI just spins a loading indicator, the user has no idea whether it’s still searching or hung.</p>
+<p>To fix that, Anchr uses SSE (Server-Sent Events) to stream every backend step to the frontend in real time: planning, which document it’s searching, and which passage it’s reading are all visible on screen. Answer text that can be shown early streams in chunks too; once the full response passes citation validation, the UI reconciles to the final verified state.</p>
+<p>There’s a big trap here, though: <strong>the SSE connection must never be synonymous with the Agent run itself.</strong></p>
+<p>Users refresh tabs, switch Wi-Fi networks, or close their laptops all the time. Any of those drops the connection. If the backend kills the run the moment the socket closes, someone who waited forty seconds and accidentally hit refresh loses all progress.</p>
+<p>In our current setup, a dropped connection simply stops the backend from pushing live events down that stream. The Agent keeps running to completion and persists the conversation and final state to the database as usual. When the user reopens the page, it loads the finished result from disk. Architecturally, the live run snapshot in Redis only serves real-time UI updates; the actual source of truth lives in MySQL’s conversation, Run, Step, and Task tables.</p>
+<p>Once online runs are decoupled from the browser connection, the “full-document read” handoff falls into place naturally. When the Agent realizes a job won’t fit inside an online turn, it creates a standalone background task, persists the task record, and finishes the current Q&amp;A turn right away. The background task reads the document, summarizes in batches, and merges progress in the background; even if the user closes the browser and walks away, it finishes on its own.</p>
+<p>Since a disconnect no longer means cancellation, users who actually want to stop a run call a dedicated cancel endpoint. That introduces a classic concurrency race (nothing to do with AI at all): suppose the Agent just finished writing its answer and is about to commit <code>COMPLETED</code> to the database; in the exact same millisecond, the user clicks cancel, firing a request to write <code>CANCELLED</code>.</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Worker thread: checks not cancelled → about to commit COMPLETED</span><br><span class="line">User request:                       sends CANCELLED</span><br></pre></td></tr></table></figure>
+
+<p>If your code just checks an <code>isCancelled</code> boolean in a few scattered spots, the two will collide in the millisecond window between “last check passed” and “actually wrote to the database.” So in the implementation, the three terminal states (cancelled, completed, and failed) must contend for the same lock (a shared critical section). Whoever commits first wins: if cancellation lands first, the finished answer arriving a moment later gets discarded; conversely, if the answer already committed, a late cancel request isn’t allowed to overwrite it.</p>
+<p>At this point, whether the socket is alive, whether the user cancelled, and whether the backend finished are separated into three independent concerns. You can see the trade-off: giving the Agent multi-round investigation adds real runtime overhead and plenty of new places to break.</p>
+<p>Which forces the last question: now that the Agent can do all this, shouldn’t we just delete the fixed RAG pipeline?</p>
+<h2 id="Why-we-kept-fixed-RAG-anyway"><a href="#Why-we-kept-fixed-RAG-anyway" class="headerlink" title="Why we kept fixed RAG anyway"></a>Why we kept fixed RAG anyway</h2><p>On paper, the Agent can search, read, and decide for itself, so it can do everything fixed RAG does. The cost math looks different, though. Suppose the user just asks, “What is the release date of this document?” Fixed RAG does one search and one generation and finishes. Route that through the Agent, and it has to spend at least one model call deciding “I should search,” run the search, and then spend a second model call writing the answer. For a trivial question, that’s an extra LLM round-trip out of thin air, making it slower and more expensive.</p>
+<p>So in Anchr, the two paths coexist. Straightforward questions with a clear target default to fixed RAG; complex questions that call for cross-document comparison, following trails across sections, or deciding step by step let the user explicitly toggle Agent mode. The boundary between the two isn’t clean enough yet for an automatic router to get right every time, so for now the choice stays with the user.</p>
+<p>There’s a second practical reason to keep fixed RAG around: <strong>as a fallback.</strong></p>
+<p>Fixed RAG only has two places to fail: retrieval and generation. An Agent has a much longer chain and far more ways to fail: malformed tool arguments, planning loops, tool execution errors, or citation validation failing repeatedly. When configuration permits and the Agent hits an unexpected orchestration error, the system automatically falls back to fixed RAG and runs a plain single-pass retrieval and generation.</p>
+<p>Naturally, that fallback can’t preserve answer quality on genuinely complex questions. A question that needed three or four hops across documents will probably get a partial answer from a single search. The fallback isn’t meant to treat the two pipelines as equivalents. It’s there so that when the Agent framework itself hiccups, the user still gets something useful back instead of an empty error screen.</p>
+<p>Honestly, this Agent’s capabilities are still pretty narrow. It can only read authorized documents inside Anchr: no web browsing, no code execution, no browser automation. One question runs end to end inside a single workflow, with no multi-agent setup where a Research Agent and a Reviewer Agent pass work back and forth. The only thing it’s trying to nail right now is continuing to investigate along the document’s own threads when one retrieval pass isn’t enough, while keeping permissions, latency budgets, and citation provenance cleanly accounted for on the backend.</p>
+<p>Getting tool calling to work is only the first step. Traditional RAG runs down a straight track, whereas an Agent interlocks search, reading, and generation so each step depends on the last. To keep that nondeterminism under control, the backend has to grow a memory of its own: tracking which tools already ran, what evidence is in hand, how much time is left, and whether the run ends as completed, degraded, or cancelled.</p>
+<p>None of this shows up in a tool-calling demo, but once you try to turn RAG into a production Agent RAG system, this is where most of the real work lives.</p>
+<blockquote>
+<p><strong>Source code</strong>: <a target="_blank" rel="noopener" href="https://github.com/ryanmeowy/anchr-app">https://github.com/ryanmeowy/anchr-app</a></p>
+</blockquote>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/en/tags/Java/" rel="tag"><i class="fa fa-tag"></i> Java</a>
+              <a href="/en/tags/RAG/" rel="tag"><i class="fa fa-tag"></i> RAG</a>
+              <a href="/en/tags/Agent/" rel="tag"><i class="fa fa-tag"></i> Agent</a>
+              <a href="/en/tags/State-Machine/" rel="tag"><i class="fa fa-tag"></i> State Machine</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/en/2026/07/09/top-k-is-not-enough/" rel="prev" title="When the Answer Is Scattered Across Dozens of Notes, Top-K Won't Save You">
+                  <i class="fa fa-angle-left"></i> When the Answer Is Scattered Across Dozens of Notes, Top-K Won't Save You
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/en/2026/08/11/building-a-document-knowledge-workbench/" rel="next" title="Building a Document Knowledge Workbench: From Search to RAG to Agent">
+                  Building a Document Knowledge Workbench: From Search to RAG to Agent <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments giscus-container"><script src="https://giscus.app/client.js" data-repo="ryanmeowy/comments4blog" data-repo-id="R_kgDOK362Uw" data-category="Announcements" data-category-id="DIC_kwDOK362U84DFxo3" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Ryan</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"default"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js","integrity":"sha256-WB7X10vZBI0OOpE2OSfXLvIpQtdyJUayf3zCnjU5Drg="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+  <script src="/js/third-party/fancybox.js"></script>
+
+
+
+  
+
+
+
+
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
+
+</body>
+</html>

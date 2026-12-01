@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.0.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicont.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha256-5eIC48iZUHmSlSUz9XtjRyK2mzQkHScZY1WdMaoz74E=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"ryanyang.cn","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.21.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":true,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="Java’s automatic memory management is mainly about two things: allocating memory for objects and reclaiming memory from objects. Its main job is managing how objects are allocated and collected in the">
+<meta property="og:type" content="article">
+<meta property="og:title" content="[Repost] Java Garbage Collection: Object Management and Memory Optimization">
+<meta property="og:url" content="https://ryanyang.cn/en/2020/11/22/java-garbage-collection-and-memory-optimization/index.html">
+<meta property="og:site_name" content="Low Gravity">
+<meta property="og:description" content="Java’s automatic memory management is mainly about two things: allocating memory for objects and reclaiming memory from objects. Its main job is managing how objects are allocated and collected in the">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157744.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412151940936.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157760.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157707.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157710.jpg">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157052.jpg">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157058.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157143.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157156.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157162.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157177.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157224.jpeg">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157338.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157406.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157414.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157675.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157809.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157818.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157917.png">
+<meta property="article:published_time" content="2020-11-22T15:21:43.000Z">
+<meta property="article:modified_time" content="2026-12-01T15:25:46.502Z">
+<meta property="article:author" content="Ryan">
+<meta property="article:tag" content="GC">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157744.png">
+
+
+<link rel="canonical" href="https://ryanyang.cn/en/2020/11/22/java-garbage-collection-and-memory-optimization/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://ryanyang.cn/en/2020/11/22/java-garbage-collection-and-memory-optimization/","path":"/en/2020/11/22/java-garbage-collection-and-memory-optimization/","title":"[Repost] Java Garbage Collection: Object Management and Memory Optimization"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>[Repost] Java Garbage Collection: Object Management and Memory Optimization | Low Gravity</title>
+  
+
+
+
+
+
+
+
+<link rel="alternate" hreflang="en" href="https://ryanyang.cn/en/2020/11/22/java-garbage-collection-and-memory-optimization/">
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2020/11/22/Java%E5%9E%83%E5%9C%BE%E5%9B%9E%E6%94%B6%E6%9C%BA%E5%88%B6-%E5%AF%B9%E8%B1%A1%E7%AE%A1%E7%90%86%E4%B8%8E%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96/">
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Low Gravity</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">Solving problems with algorithms, expressing ideas in code.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/en/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/en/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tags"><a href="/en/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/en/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li><li class="menu-item menu-item-archives"><a href="/en/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archives</a></li>
+  </ul>
+</nav>
+
+
+
+<div class="lang-switch" role="group" aria-label="Language"><a class="lang-switch-item" href="/2020/11/22/Java垃圾回收机制-对象管理与内存优化/" hreflang="zh-CN" title="中文">中</a><span class="lang-switch-item is-current" aria-current="true" title="English">EN</span></div>
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-How-JVM-memory-allocation-and-garbage-collection-work"><span class="nav-number">1.</span> <span class="nav-text">1. How JVM memory allocation and garbage collection work</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-Objects-are-allocated-in-Eden-first"><span class="nav-number">1.1.</span> <span class="nav-text">1.1 Objects are allocated in Eden first</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-Large-objects-go-straight-to-the-Old-Generation"><span class="nav-number">1.2.</span> <span class="nav-text">1.2 Large objects go straight to the Old Generation</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-Long-lived-objects-move-to-the-Old-Generation"><span class="nav-number">1.3.</span> <span class="nav-text">1.3 Long-lived objects move to the Old Generation</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-Dynamic-object-age-determination"><span class="nav-number">1.4.</span> <span class="nav-text">1.4 Dynamic object age determination</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-5-Regions-targeted-by-GC"><span class="nav-number">1.5.</span> <span class="nav-text">1.5 Regions targeted by GC</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-Is-an-object-dead"><span class="nav-number">2.</span> <span class="nav-text">2. Is an object dead?</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-Reference-counting"><span class="nav-number">2.1.</span> <span class="nav-text">2.1 Reference counting</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-Reachability-analysis"><span class="nav-number">2.2.</span> <span class="nav-text">2.2 Reachability analysis</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-A-closer-look-at-references"><span class="nav-number">2.3.</span> <span class="nav-text">2.3 A closer look at references</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-Unreachable-objects-are-not-%E2%80%9Cdoomed-to-die%E2%80%9D"><span class="nav-number">2.4.</span> <span class="nav-text">2.4 Unreachable objects are not “doomed to die”</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-5-How-to-tell-if-a-constant-is-obsolete"><span class="nav-number">2.5.</span> <span class="nav-text">2.5 How to tell if a constant is obsolete</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-6-How-to-tell-if-a-class-is-unused"><span class="nav-number">2.6.</span> <span class="nav-text">2.6 How to tell if a class is unused</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-Garbage-collection-algorithms"><span class="nav-number">3.</span> <span class="nav-text">3. Garbage collection algorithms</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-Mark-Sweep-algorithm"><span class="nav-number">3.1.</span> <span class="nav-text">3.1 Mark-Sweep algorithm</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-Mark-Copy-algorithm"><span class="nav-number">3.2.</span> <span class="nav-text">3.2 Mark-Copy algorithm</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-Mark-Compact-algorithm"><span class="nav-number">3.3.</span> <span class="nav-text">3.3 Mark-Compact algorithm</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-4-Generational-collection-algorithm"><span class="nav-number">3.4.</span> <span class="nav-text">3.4 Generational collection algorithm</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-Garbage-collectors"><span class="nav-number">4.</span> <span class="nav-text">4. Garbage collectors</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-Serial-collector"><span class="nav-number">4.1.</span> <span class="nav-text">4.1 Serial collector</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-ParNew-collector"><span class="nav-number">4.2.</span> <span class="nav-text">4.2 ParNew collector</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-Parallel-Scavenge-collector"><span class="nav-number">4.3.</span> <span class="nav-text">4.3 Parallel Scavenge collector</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-Serial-Old-collector"><span class="nav-number">4.4.</span> <span class="nav-text">4.4 Serial Old collector</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-5-Parallel-Old-collector"><span class="nav-number">4.5.</span> <span class="nav-text">4.5 Parallel Old collector</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-6-CMS-collector"><span class="nav-number">4.6.</span> <span class="nav-text">4.6 CMS collector</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-7-G1-collector"><span class="nav-number">4.7.</span> <span class="nav-text">4.7 G1 collector</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-8-ZGC-collector"><span class="nav-number">4.8.</span> <span class="nav-text">4.8 ZGC collector</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#References"><span class="nav-number">5.</span> <span class="nav-text">References</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">Ryan</p>
+  <div class="site-description" itemprop="description">Search. Build. Explore.</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/en/archives/">
+          <span class="site-state-item-count">29</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/en/categories/">
+        <span class="site-state-item-count">12</span>
+        <span class="site-state-item-name">categories</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/en/tags/">
+        <span class="site-state-item-count">47</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/ryanmeowy" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;ryanmeowy" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:ryanxys@gmail.com" title="E-Mail → mailto:ryanxys@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://ryanyang.cn/en/2020/11/22/java-garbage-collection-and-memory-optimization/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Ryan">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Low Gravity">
+      <meta itemprop="description" content="Search. Build. Explore.">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="[Repost] Java Garbage Collection: Object Management and Memory Optimization | Low Gravity">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          [Repost] Java Garbage Collection: Object Management and Memory Optimization
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2020-11-22 23:21:43" itemprop="dateCreated datePublished" datetime="2020-11-22T23:21:43+08:00">2020-11-22</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">In</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/en/categories/JVM/" itemprop="url" rel="index"><span itemprop="name">JVM</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>Java’s automatic memory management is mainly about two things: allocating memory for objects and reclaiming memory from objects. Its main job is managing how objects are allocated and collected in the <strong>heap</strong>.</p>
+<p>Because the Java heap is the primary region managed by the garbage collector, it is often called the <strong>GC Heap (Garbage Collected Heap)</strong>. From a garbage collection standpoint, nearly all modern collectors use generational collection algorithms, so the Java heap is split into the Young Generation and the Old Generation, and more finely into Eden, From Survivor, and To Survivor spaces. <strong>Subdividing the heap like this lets the JVM reclaim memory more effectively and allocate it faster.</strong></p>
+<span id="more"></span>
+
+<h2 id="1-How-JVM-memory-allocation-and-garbage-collection-work"><a href="#1-How-JVM-memory-allocation-and-garbage-collection-work" class="headerlink" title="1. How JVM memory allocation and garbage collection work"></a>1. How JVM memory allocation and garbage collection work</h2><p><strong>Basic structure of the heap:</strong></p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157744.png"></p>
+<p>In the diagram above, Eden, From Survivor0 (“From”), and To Survivor1 (“To”) all belong to the Young Generation, while Old Memory belongs to the Old Generation.</p>
+<p>In most cases, objects are allocated in Eden first. If an object survives a Young Generation GC, it moves into <code>s0</code> or <code>s1</code> and its age increases by 1 (an object moving from Eden to Survivor starts at age 1). Once its age reaches a certain threshold (15 by default), it gets promoted to the Old Generation. You can configure this promotion threshold with <code>-XX:MaxTenuringThreshold</code>.</p>
+<blockquote>
+<p><strong>Dynamic tenuring threshold calculation code:</strong></p>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">uint <span class="title">ageTable::compute_tenuring_threshold</span><span class="params">(<span class="type">size_t</span> survivor_capacity)</span> </span>&#123;</span><br><span class="line"> <span class="comment">// survivor_capacity is the size of the survivor space</span></span><br><span class="line"> <span class="type">size_t</span> desired_survivor_size = (<span class="type">size_t</span>)((((<span class="type">double</span>)survivor_capacity)*TargetSurvivorRatio)/<span class="number">100</span>);</span><br><span class="line">  <span class="type">size_t</span> total = <span class="number">0</span>;</span><br><span class="line">  uint age = <span class="number">1</span>;</span><br><span class="line">  <span class="keyword">while</span> (age &lt; table_size) &#123;</span><br><span class="line">    <span class="comment">// the sizes array holds the total size of objects at each age</span></span><br><span class="line">    total += sizes[age];</span><br><span class="line">      <span class="keyword">if</span> (total &gt; desired_survivor_size) &#123;</span><br><span class="line">          <span class="keyword">break</span>;</span><br><span class="line">      &#125;</span><br><span class="line">      age++;</span><br><span class="line">    &#125;</span><br><span class="line">    uint result = age &lt; MaxTenuringThreshold ? age : MaxTenuringThreshold;</span><br><span class="line">  ...</span><br><span class="line">  &#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+</blockquote>
+<p>After this GC cycle, both Eden and the “From” space have been cleared. At that point, “From” and “To” swap roles: the new “To” was the previous “From”, and the new “From” was the previous “To”. Either way, the Survivor space named “To” is always guaranteed to be empty. Minor GC repeats this process until the “To” space fills up; once “To” is full, all objects are moved into the Old Generation.</p>
+<img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202412151940936.png" alt="image-20241215194007796" style="zoom:50%;" />
+
+<h3 id="1-1-Objects-are-allocated-in-Eden-first"><a href="#1-1-Objects-are-allocated-in-Eden-first" class="headerlink" title="1.1 Objects are allocated in Eden first"></a>1.1 Objects are allocated in Eden first</h3><p>Mainstream garbage collectors today use generational collection algorithms, which is why the heap is split into the Young Generation and the Old Generation. Each generation can then use whichever collection algorithm fits it best.</p>
+<p>Most of the time, objects are allocated in the Eden space of the Young Generation. When Eden doesn’t have enough room for a new allocation, the JVM triggers a Minor GC. Let’s test this in practice.</p>
+<p><strong>Test:</strong></p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">GCTest</span> &#123;</span><br><span class="line"></span><br><span class="line">	<span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">		<span class="type">byte</span>[] allocation1, allocation2;</span><br><span class="line">		allocation1 = <span class="keyword">new</span> <span class="title class_">byte</span>[<span class="number">30900</span>*<span class="number">1024</span>];</span><br><span class="line">		<span class="comment">//allocation2 = new byte[900*1024];</span></span><br><span class="line">	&#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>Run it as follows:<br><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157760.png"></p>
+<p>Add the JVM flag: <code>-XX:+PrintGCDetails</code><br><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157707.png"></p>
+<p>Output (note: the red label in the screenshot is inaccurate; it should refer to JDK 1.7’s Permanent Generation):</p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157710.jpg"></p>
+<p>From the screenshot above, you can see Eden is almost completely full (even if the program does nothing at all, the Young Generation already uses over 2,000 KB of memory). Now, what happens if we allocate <code>allocation2</code> as well?</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">allocation2 = <span class="keyword">new</span> <span class="title class_">byte</span>[<span class="number">900</span>*<span class="number">1024</span>];</span><br></pre></td></tr></table></figure>
+
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157052.jpg"></p>
+<p><strong>Why did this happen?</strong> By the time we tried to allocate <code>allocation2</code>, Eden was nearly full. As we just saw, when Eden runs out of room, the JVM kicks off a Minor GC. During that GC, the JVM discovers that <code>allocation1</code> won’t fit into the Survivor space, so it uses the <strong>allocation guarantee mechanism</strong> to promote the Young Generation object early into the Old Generation. Since the Old Generation has plenty of space for <code>allocation1</code>, no Full GC is triggered. After the Minor GC finishes, later allocations still go to Eden as long as they fit. You can verify this by running the following code:</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">GCTest</span> &#123;</span><br><span class="line"></span><br><span class="line">	<span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">		<span class="type">byte</span>[] allocation1, allocation2,allocation3,allocation4,allocation5;</span><br><span class="line">		allocation1 = <span class="keyword">new</span> <span class="title class_">byte</span>[<span class="number">32000</span>*<span class="number">1024</span>];</span><br><span class="line">		allocation2 = <span class="keyword">new</span> <span class="title class_">byte</span>[<span class="number">1000</span>*<span class="number">1024</span>];</span><br><span class="line">		allocation3 = <span class="keyword">new</span> <span class="title class_">byte</span>[<span class="number">1000</span>*<span class="number">1024</span>];</span><br><span class="line">		allocation4 = <span class="keyword">new</span> <span class="title class_">byte</span>[<span class="number">1000</span>*<span class="number">1024</span>];</span><br><span class="line">		allocation5 = <span class="keyword">new</span> <span class="title class_">byte</span>[<span class="number">1000</span>*<span class="number">1024</span>];</span><br><span class="line">	&#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h3 id="1-2-Large-objects-go-straight-to-the-Old-Generation"><a href="#1-2-Large-objects-go-straight-to-the-Old-Generation" class="headerlink" title="1.2 Large objects go straight to the Old Generation"></a>1.2 Large objects go straight to the Old Generation</h3><p>Large objects are objects that need a large contiguous block of memory (such as long strings or big arrays).</p>
+<p><strong>Why send them straight to the Old Generation?</strong></p>
+<p>To avoid the performance hit of copying large objects around under the allocation guarantee mechanism.</p>
+<h3 id="1-3-Long-lived-objects-move-to-the-Old-Generation"><a href="#1-3-Long-lived-objects-move-to-the-Old-Generation" class="headerlink" title="1.3 Long-lived objects move to the Old Generation"></a>1.3 Long-lived objects move to the Old Generation</h3><p>Since the JVM manages memory using generational collection, it needs a way to tell which objects belong in the Young Generation and which belong in the Old Generation. To track this, the JVM keeps an Age counter for every object.</p>
+<p>If an object is born in Eden, survives its first Minor GC, and fits in the Survivor space, it gets moved into Survivor with its age set to 1. Every time it survives another Minor GC in Survivor, its age increments by 1. Once its age hits a set threshold (15 by default), it is promoted to the Old Generation. You can configure that promotion threshold with <code>-XX:MaxTenuringThreshold</code>.</p>
+<h3 id="1-4-Dynamic-object-age-determination"><a href="#1-4-Dynamic-object-age-determination" class="headerlink" title="1.4 Dynamic object age determination"></a>1.4 Dynamic object age determination</h3><p>In most cases, objects are allocated in Eden first. If an object survives a Young Generation GC, it moves into <code>s0</code> or <code>s1</code> and its age increases by 1 (Eden -&gt; Survivor starts the object at age 1). Once its age reaches a certain threshold (15 by default), it gets promoted to the Old Generation, configurable via <code>-XX:MaxTenuringThreshold</code>.</p>
+<blockquote>
+<p>Correction (<a target="_blank" rel="noopener" href="https://github.com/Snailclimb/JavaGuide/issues/552">issue552</a>): “When HotSpot iterates over objects in Survivor, it accumulates their total size in ascending order of age. As soon as the cumulative size up to a given age exceeds 50% of the Survivor space (50% is the default, configurable via <code>-XX:TargetSurvivorRatio=percent</code>; see <a target="_blank" rel="noopener" href="https://github.com/Snailclimb/JavaGuide/issues/1199">issue1199</a>), HotSpot takes the smaller of that age and <code>MaxTenuringThreshold</code> as the new tenuring threshold.”</p>
+<p>Reference from the official JDK 8 documentation: <a target="_blank" rel="noopener" href="https://docs.oracle.com/javase/8/docs/technotes/tools/unix/java.html">https://docs.oracle.com/javase/8/docs/technotes/tools/unix/java.html</a> .</p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157058.png"></p>
+<p><strong>Dynamic tenuring threshold calculation code:</strong></p>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">uint <span class="title">ageTable::compute_tenuring_threshold</span><span class="params">(<span class="type">size_t</span> survivor_capacity)</span> </span>&#123;</span><br><span class="line"><span class="comment">// survivor_capacity is the size of the survivor space</span></span><br><span class="line"><span class="type">size_t</span> desired_survivor_size = (<span class="type">size_t</span>)((((<span class="type">double</span>)survivor_capacity)*TargetSurvivorRatio)/<span class="number">100</span>);</span><br><span class="line"><span class="type">size_t</span> total = <span class="number">0</span>;</span><br><span class="line">uint age = <span class="number">1</span>;</span><br><span class="line"><span class="keyword">while</span> (age &lt; table_size) &#123;</span><br><span class="line">  <span class="comment">// the sizes array holds the total size of objects at each age</span></span><br><span class="line">  total += sizes[age];</span><br><span class="line">  <span class="keyword">if</span> (total &gt; desired_survivor_size) &#123;</span><br><span class="line">      <span class="keyword">break</span>;</span><br><span class="line">  &#125;</span><br><span class="line">  age++;</span><br><span class="line">&#125;</span><br><span class="line">uint result = age &lt; MaxTenuringThreshold ? age : MaxTenuringThreshold;</span><br><span class="line">...</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>Additional note (<a target="_blank" rel="noopener" href="https://github.com/Snailclimb/JavaGuide/issues/672">issue672</a>): <strong>The widely repeated claim that the default promotion age is 15 mostly comes from the book <em>Understanding the JVM</em> (<code>《深入理解 Java 虚拟机》</code>).</strong><br>If you check Oracle’s official <a target="_blank" rel="noopener" href="https://docs.oracle.com/javase/8/docs/technotes/tools/unix/java.html">JVM options documentation</a>, here is what it actually says under <code>-XX:MaxTenuringThreshold=threshold</code>:</p>
+<p><strong>Sets the maximum tenuring threshold for use in adaptive GC sizing. The largest value is 15. The default value is 15 for the parallel (throughput) collector, and 6 for the CMS collector.</strong> So the default promotion age is not always 15. It depends on the collector, and for CMS it is 6.</p>
+</blockquote>
+<h3 id="1-5-Regions-targeted-by-GC"><a href="#1-5-Regions-targeted-by-GC" class="headerlink" title="1.5 Regions targeted by GC"></a>1.5 Regions targeted by GC</h3><p>In the second edition of <em>Understanding the JVM</em> (p. 92), Zhou Zhiming wrote:</p>
+<blockquote>
+<p><del><em>“Old Generation GC (Major GC &#x2F; Full GC) refers to GC occurring in the Old Generation…”</em></del></p>
+</blockquote>
+<p>That statement was corrected in the third edition of <em>Understanding the JVM</em>. Credits to RednaxelaFX (R大) for clarifying this:</p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157143.png"></p>
+<p><strong>Summary:</strong></p>
+<p>Specifically for HotSpot VM’s implementation, GC is accurately divided into only two major categories:</p>
+<p>Partial GC:</p>
+<ul>
+<li>Young Generation GC (Minor GC &#x2F; Young GC): collects only the Young Generation.</li>
+<li>Old Generation GC (Major GC &#x2F; Old GC): collects only the Old Generation. Note that in some contexts, “Major GC” is also used to mean a full-heap collection.</li>
+<li>Mixed GC: collects the entire Young Generation along with part of the Old Generation.</li>
+</ul>
+<p>Full GC: collects the entire Java heap and the Method Area.</p>
+<h2 id="2-Is-an-object-dead"><a href="#2-Is-an-object-dead" class="headerlink" title="2. Is an object dead?"></a>2. Is an object dead?</h2><p>Almost all object instances live on the heap. Before the garbage collector can reclaim anything from the heap, its first step is figuring out which objects are dead (objects that can no longer be reached or used in any way).</p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157156.png"></p>
+<h3 id="2-1-Reference-counting"><a href="#2-1-Reference-counting" class="headerlink" title="2.1 Reference counting"></a>2.1 Reference counting</h3><p>Attach a reference counter to each object. Whenever something references the object, increment the counter by 1; whenever a reference goes away, decrement it by 1. Any object whose counter hits 0 can never be used again.</p>
+<p><strong>This approach is simple to implement and fast, yet mainstream JVMs do not use it for memory management, mostly because it struggles with circular references between objects.</strong> Take the code below: <code>objA</code> and <code>objB</code> reference each other, and nothing else references either of them. Because they keep pointing at each other, neither reference count ever drops to 0, so reference counting cannot tell the GC to collect them.</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">ReferenceCountingGc</span> &#123;</span><br><span class="line">    <span class="type">Object</span> <span class="variable">instance</span> <span class="operator">=</span> <span class="literal">null</span>;</span><br><span class="line">	<span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">		<span class="type">ReferenceCountingGc</span> <span class="variable">objA</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ReferenceCountingGc</span>();</span><br><span class="line">		<span class="type">ReferenceCountingGc</span> <span class="variable">objB</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ReferenceCountingGc</span>();</span><br><span class="line">		objA.instance = objB;</span><br><span class="line">		objB.instance = objA;</span><br><span class="line">		objA = <span class="literal">null</span>;</span><br><span class="line">		objB = <span class="literal">null</span>;</span><br><span class="line"></span><br><span class="line">	&#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-2-Reachability-analysis"><a href="#2-2-Reachability-analysis" class="headerlink" title="2.2 Reachability analysis"></a>2.2 Reachability analysis</h3><p>The basic idea behind reachability analysis is to start from a set of root objects called <strong>“GC Roots”</strong> and walk downward along object references. The path walked from a root is called a reference chain. If an object has no reference chain connecting it to any GC Root, it is unreachable and eligible for collection.</p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157162.png" alt="Reachability Analysis"></p>
+<p>Objects that qualify as GC Roots include:</p>
+<ul>
+<li>Objects referenced by the JVM stack (local variable tables in stack frames)</li>
+<li>Objects referenced by the Native Method Stack (JNI &#x2F; native methods)</li>
+<li>Objects referenced by static class fields in the Method Area</li>
+<li>Objects referenced by constants in the Method Area</li>
+<li>All objects held by synchronization locks (<code>synchronized</code>)</li>
+</ul>
+<h3 id="2-3-A-closer-look-at-references"><a href="#2-3-A-closer-look-at-references" class="headerlink" title="2.3 A closer look at references"></a>2.3 A closer look at references</h3><p>Whether you judge an object’s liveness by counting references or by tracing reachability chains, everything comes down to “references.”</p>
+<p>Before JDK 1.2, Java’s definition of a reference was traditional: if the value stored in a <code>reference</code> type represents the starting memory address of another block of memory, then that memory represents a reference.</p>
+<p>Starting in JDK 1.2, Java expanded the concept into four levels of references, ordered from strongest to weakest: Strong, Soft, Weak, and Phantom.</p>
+<p><strong>1. Strong Reference (<code>StrongReference</code>)</strong></p>
+<p>Most of the references we write day to day are strong references; they are by far the most common. Think of a strongly referenced object as an <strong>essential daily necessity</strong>: the garbage collector will never reclaim it. When memory runs out, the JVM would rather throw an <code>OutOfMemoryError</code> and crash the program than arbitrarily collect a strongly referenced object to free up space.</p>
+<p><strong>2. Soft Reference (<code>SoftReference</code>)</strong></p>
+<p>An object with only soft references is like a <strong>nice-to-have item</strong>. As long as memory is plentiful, the garbage collector leaves it alone; when memory gets tight, it reclaims these objects. Until the GC collects it, the program can keep using it. Soft references are useful for building memory-sensitive caches.</p>
+<p>A soft reference can be paired with a <code>ReferenceQueue</code>. Once the softly referenced object is garbage-collected, the JVM enqueues that <code>SoftReference</code> into the associated queue.</p>
+<p><strong>3. Weak Reference (<code>WeakReference</code>)</strong></p>
+<p>An object with only weak references is also like a <strong>nice-to-have item</strong>, except with an even shorter lifespan. Whenever the GC thread scans the memory region it manages and spots an object that is only weakly referenced, it reclaims that object regardless of whether memory is currently plentiful or not. That said, because the GC runs on a very low-priority thread, it might not discover weakly referenced objects right away.</p>
+<p>Like soft references, weak references can be paired with a <code>ReferenceQueue</code> so the JVM enqueues the <code>WeakReference</code> once its referent is collected.</p>
+<p><strong>4. Phantom Reference (<code>PhantomReference</code>)</strong></p>
+<p>True to its name, a phantom reference is barely there at all. Unlike the other three types, it has no effect on an object’s lifecycle. An object holding only a phantom reference is treated as if it had no reference at all and may be collected at any time.</p>
+<p><strong>Phantom references exist mainly to track when an object is being garbage-collected.</strong></p>
+<p><strong>One key difference from soft and weak references:</strong> a phantom reference <em>must</em> be paired with a <code>ReferenceQueue</code>. When the garbage collector is about to reclaim an object and sees it has a phantom reference, it adds that phantom reference to the associated <code>ReferenceQueue</code> before freeing the object’s memory. The program can inspect the queue to learn that the referent is about to be collected and take any needed cleanup action beforehand.</p>
+<p>Note that in everyday application design, weak and phantom references are rarely used directly, whereas soft references show up more often, because <strong>soft references help the JVM reclaim garbage memory faster, keep the system stable, and prevent <code>OutOfMemoryError</code> crashes</strong>.</p>
+<h3 id="2-4-Unreachable-objects-are-not-“doomed-to-die”"><a href="#2-4-Unreachable-objects-are-not-“doomed-to-die”" class="headerlink" title="2.4 Unreachable objects are not “doomed to die”"></a>2.4 Unreachable objects are not “doomed to die”</h3><p>Even if an object comes up unreachable during reachability analysis, it isn’t immediately “doomed to die.” Instead, it enters a temporary “reprieve” phase. To formally pronounce an object dead, the JVM puts it through at least two marking passes. After being marked unreachable the first time, the object is checked to see whether running its <code>finalize()</code> method is necessary. If the object did not override <code>finalize()</code>, or if <code>finalize()</code> has already been called by the JVM once before, the JVM treats it as unnecessary.</p>
+<p>If <code>finalize()</code> <em>does</em> need to run, the object is placed in a queue for a second marking pass. Unless it manages to reattach itself to some object on a live reference chain during <code>finalize()</code>, it will finally be collected for real.</p>
+<h3 id="2-5-How-to-tell-if-a-constant-is-obsolete"><a href="#2-5-How-to-tell-if-a-constant-is-obsolete" class="headerlink" title="2.5 How to tell if a constant is obsolete"></a>2.5 How to tell if a constant is obsolete</h3><p>Garbage collection in the Runtime Constant Pool primarily targets obsolete constants. So how does the JVM decide a constant is obsolete?</p>
+<p><del><strong>Since JDK 1.7, the JVM moved the Runtime Constant Pool out of the Method Area and carved out space for it inside the Java Heap.</strong></del></p>
+<blockquote>
+<p><strong>🐛 Correction (see <a target="_blank" rel="noopener" href="https://github.com/Snailclimb/JavaGuide/issues/747">issue747</a>, <a target="_blank" rel="noopener" href="https://blog.csdn.net/q5706503/article/details/84640762">reference</a>):</strong></p>
+<ol>
+<li><strong>Before JDK 1.7, the Runtime Constant Pool (logically containing the String Constant Pool) lived in the Method Area, which HotSpot implemented as the Permanent Generation (PermGen).</strong></li>
+<li><strong>In JDK 1.7, only the String Constant Pool was moved out of the Method Area into the Heap. The rest of the Runtime Constant Pool stayed in the Method Area (HotSpot’s PermGen).</strong></li>
+<li><strong>In JDK 1.8, HotSpot removed PermGen and replaced it with Metaspace. The String Constant Pool stayed in the Heap, and the Runtime Constant Pool stayed in the Method Area; only the implementation of the Method Area changed from PermGen to Metaspace.</strong></li>
+</ol>
+</blockquote>
+<p>Suppose the string <code>&quot;abc&quot;</code> sits in the String Constant Pool. If no <code>String</code> object anywhere currently references <code>&quot;abc&quot;</code>, then <code>&quot;abc&quot;</code> is an obsolete constant. If GC runs and reclaiming it is needed, the system clears <code>&quot;abc&quot;</code> out of the constant pool.</p>
+<h3 id="2-6-How-to-tell-if-a-class-is-unused"><a href="#2-6-How-to-tell-if-a-class-is-unused" class="headerlink" title="2.6 How to tell if a class is unused"></a>2.6 How to tell if a class is unused</h3><p>Garbage collection in the Method Area mainly targets unused classes. How does the JVM decide whether a class is unused?</p>
+<p>Checking whether a constant is obsolete is straightforward, but the bar for declaring a class <strong>“unused”</strong> is much stricter. A class must satisfy all three of the following conditions at the same time:</p>
+<ul>
+<li>All instances of the class have been collected, meaning no instances of that class remain in the Java heap.</li>
+<li>The <code>ClassLoader</code> that loaded the class has been collected.</li>
+<li>The <code>java.lang.Class</code> object representing the class is not referenced anywhere, so the class’s methods cannot be accessed anywhere via reflection.</li>
+</ul>
+<p>The JVM <em>may</em> unload a class that meets all three conditions. Notice the word “may”: unlike regular objects, an unused class is not guaranteed to be collected just because it is no longer used.</p>
+<h2 id="3-Garbage-collection-algorithms"><a href="#3-Garbage-collection-algorithms" class="headerlink" title="3. Garbage collection algorithms"></a>3. Garbage collection algorithms</h2><p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157177.png" alt="Classification of Garbage Collection Algorithms"></p>
+<h3 id="3-1-Mark-Sweep-algorithm"><a href="#3-1-Mark-Sweep-algorithm" class="headerlink" title="3.1 Mark-Sweep algorithm"></a>3.1 Mark-Sweep algorithm</h3><p>This algorithm has two phases: “Mark” and “Sweep.” First it marks all live objects that should not be collected; once marking finishes, it sweeps away all unmarked objects in one pass. It is the most basic collection algorithm, and later algorithms evolved to fix its shortcomings. Mark-Sweep has two obvious drawbacks:</p>
+<ol>
+<li><strong>Efficiency issues</strong></li>
+<li><strong>Space issues (sweeping leaves behind lots of fragmented, non-contiguous free space)</strong></li>
+</ol>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157224.jpeg"></p>
+<h3 id="3-2-Mark-Copy-algorithm"><a href="#3-2-Mark-Copy-algorithm" class="headerlink" title="3.2 Mark-Copy algorithm"></a>3.2 Mark-Copy algorithm</h3><p>To solve the efficiency problem, the Mark-Copy (Copying) algorithm was introduced. It splits available memory into two equal halves and uses only one half at a time. When the active half fills up, all surviving objects are copied over to the other half, and the entire used half is cleared in one shot. That way, every collection reclaims half of the memory region at once.</p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157338.png" alt="Copying Algorithm"></p>
+<h3 id="3-3-Mark-Compact-algorithm"><a href="#3-3-Mark-Compact-algorithm" class="headerlink" title="3.3 Mark-Compact algorithm"></a>3.3 Mark-Compact algorithm</h3><p>Designed with the Old Generation in mind, Mark-Compact keeps the same marking phase as Mark-Sweep. Instead of sweeping dead objects in place, it slides all surviving objects toward one end of the memory space and then wipes everything past the boundary cleanly.</p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157406.png" alt="Mark-Compact Algorithm"></p>
+<h3 id="3-4-Generational-collection-algorithm"><a href="#3-4-Generational-collection-algorithm" class="headerlink" title="3.4 Generational collection algorithm"></a>3.4 Generational collection algorithm</h3><p>Modern JVMs all use generational collection. There is no brand-new algorithm here; it simply splits memory into regions based on how long objects tend to live. Typically, the Java heap is divided into the Young Generation and the Old Generation so each region can pick the collection algorithm that suits it best.</p>
+<p><strong>In the Young Generation, most objects die quickly on every GC cycle, so Mark-Copy works great: you only pay the cost of copying the small fraction of survivors. In the Old Generation, survival rates are much higher and there is no extra space for an allocation guarantee, so you have to use Mark-Sweep or Mark-Compact instead.</strong></p>
+<p><strong>Follow-up interview question:</strong> Why does HotSpot split the heap into the Young Generation and the Old Generation?</p>
+<p>Answer using the generational collection rationale above.</p>
+<h2 id="4-Garbage-collectors"><a href="#4-Garbage-collectors" class="headerlink" title="4. Garbage collectors"></a>4. Garbage collectors</h2><p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157414.png" alt="Classification of Garbage Collectors"></p>
+<p><strong>If collection algorithms are the methodology for reclaiming memory, garbage collectors are the concrete implementations.</strong></p>
+<p>Even though we compare different collectors here, the goal isn’t to crown a single “best” collector. To this day, there is no single best or one-size-fits-all garbage collector. <strong>All we can do is pick the collector that fits our workload.</strong> Think about it: if a universally perfect collector existed for every scenario, HotSpot wouldn’t ship with so many different ones.</p>
+<h3 id="4-1-Serial-collector"><a href="#4-1-Serial-collector" class="headerlink" title="4.1 Serial collector"></a>4.1 Serial collector</h3><p>The Serial collector is the simplest and oldest garbage collector. As the name implies, it is single-threaded. Here, <strong>“single-threaded”</strong> doesn’t just mean it uses one GC thread to do the work. More importantly, it must pause all application worker threads (<strong>“Stop The World”</strong>) until collection finishes.</p>
+<p><strong>Uses Mark-Copy in the Young Generation and Mark-Compact in the Old Generation.</strong></p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157675.png" alt="Serial Collector"></p>
+<p>JVM designers obviously know how painful Stop-The-World pauses are for user experience, so later collectors have steadily shrunk pause times (pauses still exist, and the search for better collectors continues).</p>
+<p>Does the Serial collector have any edge over other collectors? Yes: it is <strong>simple and efficient (compared to a single thread of any other collector)</strong>. With zero thread-coordination overhead, Serial achieves very high single-threaded collection efficiency, so it is a solid choice for JVMs running in Client mode.</p>
+<h3 id="4-2-ParNew-collector"><a href="#4-2-ParNew-collector" class="headerlink" title="4.2 ParNew collector"></a>4.2 ParNew collector</h3><p><strong>ParNew is just the multithreaded version of the Serial collector. Aside from using multiple threads for garbage collection, everything else (control flags, collection algorithms, reclamation policies, and so on) is identical to Serial.</strong></p>
+<p><strong>Uses Mark-Copy in the Young Generation and Mark-Compact in the Old Generation.</strong></p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157809.png" alt="ParNew Collector"></p>
+<p>ParNew is a go-to choice for many JVMs running in Server mode: aside from Serial, it is the only Young Generation collector that can work together with CMS (the first truly concurrent collector, covered below).</p>
+<p><strong>Quick refresher on Parallel vs. Concurrent:</strong></p>
+<ul>
+<li><p><strong>Parallel:</strong> Multiple GC threads work in parallel, while application threads remain paused and waiting.</p>
+</li>
+<li><p><strong>Concurrent:</strong> Application threads and GC threads run at the same time (not necessarily strictly in parallel; they may interleave), so the user program keeps running while the GC runs on another CPU.</p>
+</li>
+</ul>
+<h3 id="4-3-Parallel-Scavenge-collector"><a href="#4-3-Parallel-Scavenge-collector" class="headerlink" title="4.3 Parallel Scavenge collector"></a>4.3 Parallel Scavenge collector</h3><p>Parallel Scavenge is also a multithreaded collector using Mark-Copy, and at first glance it looks almost identical to ParNew. <strong>So what makes it different?</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">-XX:+UseParallelGC</span><br><span class="line"></span><br><span class="line">    Use Parallel collector + Serial Old</span><br><span class="line"></span><br><span class="line">-XX:+UseParallelOldGC</span><br><span class="line"></span><br><span class="line">    Use Parallel collector + Parallel Old</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p><strong>Parallel Scavenge focuses on throughput (making the most efficient use of CPU), whereas collectors like CMS focus on minimizing application pause times (improving user experience). Throughput is the ratio of CPU time spent running user code to total CPU time.</strong> Parallel Scavenge exposes plenty of tuning knobs to target either a pause-time goal or maximum throughput. If you aren’t deeply familiar with GC internals and manual tuning feels daunting, pairing Parallel Scavenge with its adaptive sizing policy and letting the JVM handle memory tuning automatically is a solid option.</p>
+<p><strong>Uses Mark-Copy in the Young Generation and Mark-Compact in the Old Generation.</strong></p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157818.png" alt="Parallel Scavenge Collector"></p>
+<p><strong>This is the default collector in JDK 1.8.</strong></p>
+<p>You can verify it with <code>java -XX:+PrintCommandLineFlags -version</code>:</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">-XX:InitialHeapSize=262921408 -XX:MaxHeapSize=4206742528 -XX:+PrintCommandLineFlags -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseParallelGC</span><br><span class="line">java version &quot;1.8.0_211&quot;</span><br><span class="line">Java(TM) SE Runtime Environment (build 1.8.0_211-b12)</span><br><span class="line">Java HotSpot(TM) 64-Bit Server VM (build 25.211-b12, mixed mode)</span><br></pre></td></tr></table></figure>
+
+<p>By default, JDK 1.8 uses Parallel Scavenge + Parallel Old. Specifying <code>-XX:+UseParallelGC</code> also enables <code>-XX:+UseParallelOldGC</code> automatically; you can turn it off with <code>-XX:-UseParallelOldGC</code>.</p>
+<h3 id="4-4-Serial-Old-collector"><a href="#4-4-Serial-Old-collector" class="headerlink" title="4.4 Serial Old collector"></a>4.4 Serial Old collector</h3><p><strong>The Old Generation counterpart to the Serial collector</strong>, and likewise single-threaded. It has two main uses: pairing with Parallel Scavenge in JDK 1.5 and earlier, and working as the fallback collector for CMS.</p>
+<h3 id="4-5-Parallel-Old-collector"><a href="#4-5-Parallel-Old-collector" class="headerlink" title="4.5 Parallel Old collector"></a>4.5 Parallel Old collector</h3><p><strong>The Old Generation counterpart to Parallel Scavenge</strong>, using multiple threads and the Mark-Compact algorithm. In workloads where throughput and CPU utilization matter most, Parallel Scavenge + Parallel Old is a top contender.</p>
+<h3 id="4-6-CMS-collector"><a href="#4-6-CMS-collector" class="headerlink" title="4.6 CMS collector"></a>4.6 CMS collector</h3><p><strong>CMS (Concurrent Mark Sweep) aims for the shortest possible GC pause times, so it fits applications where responsiveness and user experience matter.</strong></p>
+<p><strong>CMS is HotSpot’s first truly concurrent collector: the first time GC threads and user threads could run (mostly) at the same time.</strong></p>
+<p>As <strong>Mark Sweep</strong> in its name suggests, CMS is built on the <strong>Mark-Sweep algorithm</strong>, and its workflow is more involved than the collectors above. It runs in four steps:</p>
+<ul>
+<li><strong>Initial Mark:</strong> Pauses all other threads and records objects directly reachable from GC Roots. This step is very fast.</li>
+<li><strong>Concurrent Mark:</strong> Runs GC threads alongside application threads, traversing the object graph to record reachable objects. By the end of this phase, that graph is not guaranteed to reflect every currently reachable object, because user threads keep mutating object references while marking is in progress. So the algorithm tracks any references modified during this phase.</li>
+<li><strong>Remark:</strong> Fixes the marking records for objects whose references changed while application threads kept running during Concurrent Mark. This pause is usually slightly longer than Initial Mark, though still far shorter than Concurrent Mark.</li>
+<li><strong>Concurrent Sweep:</strong> Application threads continue running while GC threads sweep unmarked memory regions.</li>
+</ul>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202109281157917.png" alt="CMS Garbage Collector"></p>
+<p>As its name implies, CMS brings major strengths: <strong>concurrent collection and low pause times</strong>. Still, it has three clear drawbacks:</p>
+<ul>
+<li><strong>Sensitive to CPU resources</strong></li>
+<li><strong>Cannot handle floating garbage</strong></li>
+<li><strong>Because it relies on Mark-Sweep, it leaves behind substantial memory fragmentation after collection</strong></li>
+</ul>
+<h3 id="4-7-G1-collector"><a href="#4-7-G1-collector" class="headerlink" title="4.7 G1 collector"></a>4.7 G1 collector</h3><p><strong>G1 (Garbage-First) is a server-oriented garbage collector aimed at machines with multiple processors and large memories. It delivers high throughput while meeting GC pause-time targets with high probability.</strong></p>
+<p>Regarded as a major milestone in HotSpot VM starting in JDK 1.7, G1 brings the following features:</p>
+<ul>
+<li><strong>Parallel and Concurrent:</strong> G1 takes full advantage of multi-CPU and multi-core hardware to shorten Stop-The-World pauses. Some GC work that previously required pausing Java threads in other collectors can run concurrently with Java application threads in G1.</li>
+<li><strong>Generational Collection:</strong> Even though G1 manages the entire GC heap on its own without pairing with another collector, it still keeps the concept of generations.</li>
+<li><strong>Space Compaction:</strong> Unlike CMS’s Mark-Sweep approach, G1 behaves like a Mark-Compact collector globally and like a Mark-Copy collector locally between regions.</li>
+<li><strong>Predictable Pauses:</strong> Another major advantage over CMS. Both G1 and CMS care about short pauses, but G1 goes further by building a predictable pause-time model, so users can specify a target maximum pause time within any time window of <em>M</em> milliseconds.</li>
+</ul>
+<p>G1 roughly operates in four phases:</p>
+<ul>
+<li><strong>Initial Mark</strong></li>
+<li><strong>Concurrent Mark</strong></li>
+<li><strong>Final Mark</strong></li>
+<li><strong>Live Data Counting and Evacuation (Mixed&#x2F;Screening Collection)</strong></li>
+</ul>
+<p><strong>G1 maintains a priority list in the background and, given the allowed pause budget, prioritizes collecting the Regions with the highest reclamation payoff (which is where the name “Garbage-First” comes from).</strong> Splitting the heap into Regions and reclaiming them by priority lets G1 get the highest possible collection efficiency within bounded time, breaking the heap into manageable pieces.</p>
+<h3 id="4-8-ZGC-collector"><a href="#4-8-ZGC-collector" class="headerlink" title="4.8 ZGC collector"></a>4.8 ZGC collector</h3><p>Like ParNew (used with CMS) and G1, ZGC also uses a Mark-Copy algorithm, but with major architectural improvements.</p>
+<p>In ZGC, Stop-The-World pauses become far rarer and shorter!</p>
+<p>For a deep dive, see: <a target="_blank" rel="noopener" href="https://tech.meituan.com/2020/08/06/new-zgc-practice-in-meituan.html"><em>Exploration and Practice of the Next-Generation Garbage Collector ZGC</em> (Chinese, Meituan Tech Blog)</a></p>
+<h2 id="References"><a href="#References" class="headerlink" title="References"></a>References</h2><ul>
+<li><em>Understanding the JVM: Advanced Features and Best Practices (2nd Edition)</em> (<code>《深入理解 Java 虚拟机：JVM 高级特性与最佳实践（第二版）》</code>)</li>
+<li><a target="_blank" rel="noopener" href="https://my.oschina.net/hosee/blog/644618">https://my.oschina.net/hosee/blog/644618</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.oracle.com/javase/specs/jvms/se8/html/index.html">https://docs.oracle.com/javase/specs/jvms/se8/html/index.html</a></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/en/tags/GC/" rel="tag"><i class="fa fa-tag"></i> GC</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/en/2020/03/04/when-a-redis-lock-expires-mid-execution/" rel="prev" title="What If a Redis Lock Expires While the Old Client Is Still Running?">
+                  <i class="fa fa-angle-left"></i> What If a Redis Lock Expires While the Old Client Is Still Running?
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/en/2020/11/28/why-sending-a-file-to-the-nic-copies-data-four-times/" rel="next" title="Why Sending a File to the NIC Copies Data Four Times">
+                  Why Sending a File to the NIC Copies Data Four Times <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments giscus-container"><script src="https://giscus.app/client.js" data-repo="ryanmeowy/comments4blog" data-repo-id="R_kgDOK362Uw" data-category="Announcements" data-category-id="DIC_kwDOK362U84DFxo3" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Ryan</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"default"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js","integrity":"sha256-WB7X10vZBI0OOpE2OSfXLvIpQtdyJUayf3zCnjU5Drg="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+  <script src="/js/third-party/fancybox.js"></script>
+
+
+
+  
+
+
+
+
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
+
+</body>
+</html>

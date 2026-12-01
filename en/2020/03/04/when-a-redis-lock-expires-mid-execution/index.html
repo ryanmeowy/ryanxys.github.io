@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.0.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicont.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha256-5eIC48iZUHmSlSUz9XtjRyK2mzQkHScZY1WdMaoz74E=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"ryanyang.cn","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.21.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":true,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="The most dangerous moment for a Redis distributed lock is rarely failing to acquire it. It is when the lock has already expired while the old holder is still running. Client A acquires a lock with a 1">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What If a Redis Lock Expires While the Old Client Is Still Running?">
+<meta property="og:url" content="https://ryanyang.cn/en/2020/03/04/when-a-redis-lock-expires-mid-execution/index.html">
+<meta property="og:site_name" content="Low Gravity">
+<meta property="og:description" content="The most dangerous moment for a Redis distributed lock is rarely failing to acquire it. It is when the lock has already expired while the old holder is still running. Client A acquires a lock with a 1">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2020-03-04T01:11:45.000Z">
+<meta property="article:modified_time" content="2026-12-01T15:24:48.826Z">
+<meta property="article:author" content="Ryan">
+<meta property="article:tag" content="Distributed Locks">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://ryanyang.cn/en/2020/03/04/when-a-redis-lock-expires-mid-execution/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://ryanyang.cn/en/2020/03/04/when-a-redis-lock-expires-mid-execution/","path":"/en/2020/03/04/when-a-redis-lock-expires-mid-execution/","title":"What If a Redis Lock Expires While the Old Client Is Still Running?"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>What If a Redis Lock Expires While the Old Client Is Still Running? | Low Gravity</title>
+  
+
+
+
+
+
+
+
+<link rel="alternate" hreflang="en" href="https://ryanyang.cn/en/2020/03/04/when-a-redis-lock-expires-mid-execution/">
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2020/03/04/Redis%20%E9%94%81%E8%BF%87%E6%9C%9F%E4%BB%A5%E5%90%8E%EF%BC%8C%E6%97%A7%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%BF%98%E5%9C%A8%E6%89%A7%E8%A1%8C%E6%80%8E%E4%B9%88%E5%8A%9E%EF%BC%9F/">
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Low Gravity</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">Solving problems with algorithms, expressing ideas in code.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/en/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/en/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tags"><a href="/en/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/en/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li><li class="menu-item menu-item-archives"><a href="/en/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archives</a></li>
+  </ul>
+</nav>
+
+
+
+<div class="lang-switch" role="group" aria-label="Language"><a class="lang-switch-item" href="/2020/03/04/Redis 锁过期以后，旧客户端还在执行怎么办？/" hreflang="zh-CN" title="中文">中</a><span class="lang-switch-item is-current" aria-current="true" title="English">EN</span></div>
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#Three-details-a-basic-Redis-lock-has-to-get-right-first"><span class="nav-number">1.</span> <span class="nav-text">Three details a basic Redis lock has to get right first</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Expiration-turns-a-lock-into-a-lease"><span class="nav-number">2.</span> <span class="nav-text">Expiration turns a lock into a lease</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#What-auto-renewal-helps-with-and-what-it-doesn%E2%80%99t"><span class="nav-number">3.</span> <span class="nav-text">What auto-renewal helps with, and what it doesn’t</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Primary-replica-failover-opens-a-second-way-to-lose-a-lock"><span class="nav-number">4.</span> <span class="nav-text">Primary-replica failover opens a second way to lose a lock</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Redlock-targets-node-failure-but-the-debate-hasn%E2%80%99t-gone-away"><span class="nav-number">5.</span> <span class="nav-text">Redlock targets node failure, but the debate hasn’t gone away</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#To-protect-data-checking-the-lock-isn%E2%80%99t-enough"><span class="nav-number">6.</span> <span class="nav-text">To protect data, checking the lock isn’t enough</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Switching-to-ZooKeeper-doesn%E2%80%99t-eliminate-resource-side-protection"><span class="nav-number">7.</span> <span class="nav-text">Switching to ZooKeeper doesn’t eliminate resource-side protection</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#How-I-decide-whether-to-use-a-Redis-lock-now"><span class="nav-number">8.</span> <span class="nav-text">How I decide whether to use a Redis lock now</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">Ryan</p>
+  <div class="site-description" itemprop="description">Search. Build. Explore.</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/en/archives/">
+          <span class="site-state-item-count">29</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/en/categories/">
+        <span class="site-state-item-count">12</span>
+        <span class="site-state-item-name">categories</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/en/tags/">
+        <span class="site-state-item-count">47</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/ryanmeowy" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;ryanmeowy" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:ryanxys@gmail.com" title="E-Mail → mailto:ryanxys@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://ryanyang.cn/en/2020/03/04/when-a-redis-lock-expires-mid-execution/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Ryan">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Low Gravity">
+      <meta itemprop="description" content="Search. Build. Explore.">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="What If a Redis Lock Expires While the Old Client Is Still Running? | Low Gravity">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          What If a Redis Lock Expires While the Old Client Is Still Running?
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2020-03-04 09:11:45" itemprop="dateCreated datePublished" datetime="2020-03-04T09:11:45+08:00">2020-03-04</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">In</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/en/categories/Distributed-Systems/" itemprop="url" rel="index"><span itemprop="name">Distributed Systems</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>The most dangerous moment for a Redis distributed lock is rarely failing to acquire it. It is when the lock has already expired while the old holder is still running.</p>
+<p>Client A acquires a lock with a 10-second TTL, then stalls for 15 seconds mid-execution because of a GC pause, network congestion, or a slow downstream API. Once the lease expires, Client B acquires the lock and gets to work. Then A wakes back up, and now both clients are modifying the same resource. Even if your lock and unlock commands are written completely right, that window still exists.</p>
+<p>Once you see this clearly, the safety boundary of a Redis lock is much easier to draw: it can coordinate concurrent callers, but on its own it cannot guarantee that a shared resource only accepts operations from the current holder.</p>
+<span id="more"></span>
+
+<h2 id="Three-details-a-basic-Redis-lock-has-to-get-right-first"><a href="#Three-details-a-basic-Redis-lock-has-to-get-right-first" class="headerlink" title="Three details a basic Redis lock has to get right first"></a>Three details a basic Redis lock has to get right first</h2><p>The crudest implementation grabs a key with <code>SETNX</code> and removes it with <code>DEL</code> when the work is done. That gives you mutual exclusion, but it easily leaves orphaned locks behind: if the client crashes right after acquiring the lock, <code>DEL</code> never runs.</p>
+<p>Adding an expiration avoids holding the lock forever, but you cannot split <code>SETNX</code> and <code>EXPIRE</code> into two separate commands. If the client crashes after the first command succeeds and before the second runs, the lock still has no lease. Redis’s <code>SET</code> command options let you combine “write only if absent” and “set expiration” into a single atomic operation:</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">SET order:123 7f5d... NX PX 30000</span><br></pre></td></tr></table></figure>
+
+<p>The value cannot just be a constant like <code>1</code> either. Each acquisition needs its own unique random token; otherwise, if A’s lock expires and B acquires a new one, A’s late <code>DEL</code> will wipe out B’s lock.</p>
+<p>Releasing the lock also needs to check the token and delete the key atomically. The standard approach is a Lua script:</p>
+<figure class="highlight lua"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> redis.call(<span class="string">&quot;GET&quot;</span>, KEYS[<span class="number">1</span>]) == ARGV[<span class="number">1</span>] <span class="keyword">then</span></span><br><span class="line">    <span class="keyword">return</span> redis.call(<span class="string">&quot;DEL&quot;</span>, KEYS[<span class="number">1</span>])</span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"><span class="keyword">return</span> <span class="number">0</span></span><br></pre></td></tr></table></figure>
+
+<p>At this point, a lock on a single Redis instance meets the baseline requirements: atomic acquisition, a built-in lease, a unique token per holder, and owner-only release. That is also the single-instance baseline described in Redis’s official documentation.</p>
+<p>Still, all of this only guarantees that the lock record inside Redis isn’t mismanaged. Whether an old client can still modify the underlying shared resource is a separate problem.</p>
+<h2 id="Expiration-turns-a-lock-into-a-lease"><a href="#Expiration-turns-a-lock-into-a-lease" class="headerlink" title="Expiration turns a lock into a lease"></a>Expiration turns a lock into a lease</h2><p>A local mutex is normally released actively by the thread holding it. A distributed lock with a TTL behaves more like a lease: the client holds permission to act for a fixed window, and once time is up, the lock service lets someone else take over.</p>
+<p>The problem is that Redis knows the key has expired, but it has no way to stop business code that is already running:</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Client A: acquires lock token=A, TTL 10s</span><br><span class="line">    ↓</span><br><span class="line">Pauses for 15s mid-execution</span><br><span class="line">    ↓                         Redis: A&#x27;s lock expires</span><br><span class="line">                              Client B: acquires token=B</span><br><span class="line">    ↓</span><br><span class="line">Client A resumes and keeps writing to the shared resource</span><br></pre></td></tr></table></figure>
+
+<p>A unique token and Lua-based unlock prevent A from deleting B’s lock, but they do nothing to stop A’s code from writing to a database, touching a file, or calling a downstream service. Having A re-check Redis right before writing isn’t enough either, because A can still pause right after that check, and by the time it resumes, the lock has already changed hands.</p>
+<p>This is why “just give the TTL plenty of headroom” only lowers the odds. You can estimate normal task duration, but you can rarely put a reliable upper bound on process pauses, network delays, and dependency timeouts.</p>
+<h2 id="What-auto-renewal-helps-with-and-what-it-doesn’t"><a href="#What-auto-renewal-helps-with-and-what-it-doesn’t" class="headerlink" title="What auto-renewal helps with, and what it doesn’t"></a>What auto-renewal helps with, and what it doesn’t</h2><p>Another approach is to renew the lease periodically while the task is running. Redisson’s watchdog uses this idea: when no explicit lease time is specified, it keeps extending the lock’s TTL for as long as the holding client is still healthy and working.</p>
+<p>This helps a lot with legitimate long-running tasks. If a job occasionally stretches from 10 seconds to 30, you don’t have to set an absurdly large TTL up front, and you won’t drop the lock simply because normal execution took longer than usual.</p>
+<p>Still, the renewal thread itself runs inside the client process. If the process hits a long pause, loses connectivity to Redis, or fails to run the renewal before the lease expires, the lock still lapses. When the client recovers, it can still keep running the stale task. A watchdog improves lease management; it does not turn a lease into a never-expiring local mutex.</p>
+<h2 id="Primary-replica-failover-opens-a-second-way-to-lose-a-lock"><a href="#Primary-replica-failover-opens-a-second-way-to-lose-a-lock" class="headerlink" title="Primary-replica failover opens a second way to lose a lock"></a>Primary-replica failover opens a second way to lose a lock</h2><p>The window above happens on the client side. When Redis runs with primary-replica replication and automatic failover, the lock record itself can vanish during a switchover.</p>
+<p>Suppose A writes the lock on the primary, and the primary crashes before that command replicates to a replica. The replica gets promoted to primary without the key, so B can immediately acquire the same lock. Both A and B now believe they hold exclusive access.</p>
+<p>This is a direct consequence of asynchronous replication. Redis’s own distributed lock documentation explicitly flags this as a case where a primary-plus-replica setup cannot guarantee mutual exclusion. Replication confirmation commands like <code>WAIT</code> can reduce the chance of unsynced data, but Redis’s documentation is clear that <code>WAIT</code> does not turn asynchronous replication into strongly consistent replication.</p>
+<p>So whenever someone asks “is a Redis lock safe?”, you have to specify the deployment topology. A single instance, primary-replica with failover, and Redlock across multiple independent nodes do not offer the same set of guarantees.</p>
+<h2 id="Redlock-targets-node-failure-but-the-debate-hasn’t-gone-away"><a href="#Redlock-targets-node-failure-but-the-debate-hasn’t-gone-away" class="headerlink" title="Redlock targets node failure, but the debate hasn’t gone away"></a>Redlock targets node failure, but the debate hasn’t gone away</h2><p>Instead of relying on one primary and its asynchronous replicas, Redlock writes the lock across multiple independent Redis primary nodes. With five nodes, for example, the client must get successful replies from at least three within the lock’s validity time. If it fails to reach a majority, or if the total elapsed time already exceeds the validity window, acquisition fails. On release, the client attempts to clean up all nodes.</p>
+<p>The design aims to keep the lock service available when a minority of Redis nodes go down, while avoiding the single-failover lock loss problem. Even so, it is still a time-bounded lease. Its correctness depends on network delays, process pauses, and clock drift remaining small relative to the TTL.</p>
+<p>That is the heart of Martin Kleppmann’s critique of Redlock: if the lock is responsible for correctness, a client that pauses past lease expiration can still write to the resource, and Redlock provides no monotonically increasing fencing token that would let the resource reject a late-arriving old holder. In his response, Redis creator Salvatore Sanfilippo argued that Redlock works under explicit timing and clock assumptions, and offered a different take on random tokens and resource-side checks.</p>
+<p>Reducing that debate to “Redlock is completely safe” or “Redlock is unusable” misses the point. The better questions are: can your workload tolerate occasional duplicate execution, does your infrastructure satisfy the timing assumptions the algorithm relies on, and does the resource layer have a second line of defense if the lock fails?</p>
+<h2 id="To-protect-data-checking-the-lock-isn’t-enough"><a href="#To-protect-data-checking-the-lock-isn’t-enough" class="headerlink" title="To protect data, checking the lock isn’t enough"></a>To protect data, checking the lock isn’t enough</h2><p>If duplicate execution just means doing the same computation twice, a Redis lock works well as an efficiency optimization. An occasional lock failure wastes some compute, not data integrity. In those cases, a single-instance lock is usually plenty, and much simpler to build and operate.</p>
+<p>If a failed lock means overselling inventory, corrupting balances, or overwriting data, you cannot leave correctness solely to a lease. The resource layer needs a way to reject expired holders, and a fencing token is a common way to do that.</p>
+<p>Each time the lock service grants a lock, it also returns a strictly increasing number:</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Client A acquires token=33, then hits a long pause</span><br><span class="line">Client B acquires token=34 and writes to the resource</span><br><span class="line">Client A resumes and sends a write carrying token=33</span><br><span class="line">The resource sees 33 &lt; 34 (already processed) and rejects the request</span><br></pre></td></tr></table></figure>
+
+<p>A random UUID cannot do this. It can tell Redis whether a key still belongs to the current client, but it carries no ordering. When the resource sees two UUIDs, it has no idea which request is stale.</p>
+<p>Fencing tokens come with a clear constraint, though: the database or service being protected has to store and validate that number. For third-party APIs you can’t modify, plain file writes, or stores without conditional updates, a fencing token is hard to apply directly. In those cases, you usually have to close the gap with unique constraints, version-checked conditional updates, transactions, idempotency keys, or a business state machine, rather than adding more tricks to the lock itself.</p>
+<h2 id="Switching-to-ZooKeeper-doesn’t-eliminate-resource-side-protection"><a href="#Switching-to-ZooKeeper-doesn’t-eliminate-resource-side-protection" class="headerlink" title="Switching to ZooKeeper doesn’t eliminate resource-side protection"></a>Switching to ZooKeeper doesn’t eliminate resource-side protection</h2><p>ZooKeeper locks are typically built on ephemeral sequential nodes. It gives you ordered coordination state, and when a client session expires, its ephemeral node gets cleaned up automatically. Those properties make it a better fit for coordination than Redis’s asynchronous primary-replica failover.</p>
+<p>Even so, session expiration does not kill the client process. If a client pauses for too long or gets partitioned, ZooKeeper deletes its node and hands the lock to the next client in line; once the old client wakes up, it can still touch the resource. So correctness-critical writes still need a fencing token or an equivalent resource-side guard. Swapping out the lock service changes the failure model, but it doesn’t make late requests disappear.</p>
+<h2 id="How-I-decide-whether-to-use-a-Redis-lock-now"><a href="#How-I-decide-whether-to-use-a-Redis-lock-now" class="headerlink" title="How I decide whether to use a Redis lock now"></a>How I decide whether to use a Redis lock now</h2><p>The first question I ask is whether this lock is for efficiency or for correctness. If it’s just cutting down duplicate work, a single-instance Redis lease is usually simple and effective. If a single duplicate execution corrupts data, the lock is only a front-door throttle to smooth out concurrency spikes, and the database and downstream services still need their own constraints.</p>
+<p>On the implementation side, I no longer hand-roll locks out of raw <code>SETNX</code> and <code>DEL</code>. I pick a well-maintained client library and verify its token generation, atomic unlock, renewal behavior, failover semantics, and failure strategy. Monitoring can’t stop at “did lock acquisition succeed?” either. You also want to track hold duration, renewal failures, wait times, and whether tasks are still running after their lock expires.</p>
+<p>A Redis lock will block most everyday concurrency. Once a lease lapses, though, the old client gets no command telling its code to stop immediately. Whenever data correctness matters, the final check has to live on the resource actually being modified.</p>
+<hr>
+<blockquote>
+<p><strong>References</strong>: <a target="_blank" rel="noopener" href="https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/">Redis Distributed Locks Documentation</a>, <a target="_blank" rel="noopener" href="https://redis.io/docs/latest/commands/wait/">Redis <code>WAIT</code> Command</a>, <a target="_blank" rel="noopener" href="https://redisson.pro/docs/configuration/">Redisson Watchdog Configuration</a>, <a target="_blank" rel="noopener" href="https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html">Martin Kleppmann’s Analysis of Redlock</a>, <a target="_blank" rel="noopener" href="https://www.antirez.com/news/101">Salvatore Sanfilippo’s Response</a>, <a target="_blank" rel="noopener" href="https://zookeeper.apache.org/doc/current/recipes.html">ZooKeeper Lock Recipe</a></p>
+</blockquote>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/en/tags/Distributed-Locks/" rel="tag"><i class="fa fa-tag"></i> Distributed Locks</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+            </div>
+            <div class="post-nav-item">
+                <a href="/en/2020/11/22/java-garbage-collection-and-memory-optimization/" rel="next" title="[Repost] Java Garbage Collection: Object Management and Memory Optimization">
+                  [Repost] Java Garbage Collection: Object Management and Memory Optimization <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments giscus-container"><script src="https://giscus.app/client.js" data-repo="ryanmeowy/comments4blog" data-repo-id="R_kgDOK362Uw" data-category="Announcements" data-category-id="DIC_kwDOK362U84DFxo3" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Ryan</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"default"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js","integrity":"sha256-WB7X10vZBI0OOpE2OSfXLvIpQtdyJUayf3zCnjU5Drg="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+  <script src="/js/third-party/fancybox.js"></script>
+
+
+
+  
+
+
+
+
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
+
+</body>
+</html>

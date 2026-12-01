@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.0.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicont.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha256-5eIC48iZUHmSlSUz9XtjRyK2mzQkHScZY1WdMaoz74E=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"ryanyang.cn","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.21.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":true,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="Last month, I deleted three specialist subagents from an agent app I’m building. It wasn’t even to save tokens. Mostly, that orchestrator-plus-three-subagents setup had become exhausting to maintain:">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Put the Subagent Back in the Main Loop">
+<meta property="og:url" content="https://ryanyang.cn/en/2026/11/01/put-the-subagent-back-in-the-main-loop/index.html">
+<meta property="og:site_name" content="Low Gravity">
+<meta property="og:description" content="Last month, I deleted three specialist subagents from an agent app I’m building. It wasn’t even to save tokens. Mostly, that orchestrator-plus-three-subagents setup had become exhausting to maintain:">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-10-31T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T15:25:19.683Z">
+<meta property="article:author" content="Ryan">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="Methodology">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://ryanyang.cn/en/2026/11/01/put-the-subagent-back-in-the-main-loop/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://ryanyang.cn/en/2026/11/01/put-the-subagent-back-in-the-main-loop/","path":"/en/2026/11/01/put-the-subagent-back-in-the-main-loop/","title":"Put the Subagent Back in the Main Loop"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Put the Subagent Back in the Main Loop | Low Gravity</title>
+  
+
+
+
+
+
+
+
+<link rel="alternate" hreflang="en" href="https://ryanyang.cn/en/2026/11/01/put-the-subagent-back-in-the-main-loop/">
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2026/11/01/%E6%8A%8A%20subagent%20%E6%94%BE%E5%9B%9E%E4%B8%BB%E5%BE%AA%E7%8E%AF/">
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Low Gravity</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">Solving problems with algorithms, expressing ideas in code.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/en/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/en/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tags"><a href="/en/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/en/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li><li class="menu-item menu-item-archives"><a href="/en/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archives</a></li>
+  </ul>
+</nav>
+
+
+
+<div class="lang-switch" role="group" aria-label="Language"><a class="lang-switch-item" href="/2026/11/01/把 subagent 放回主循环/" hreflang="zh-CN" title="中文">中</a><span class="lang-switch-item is-current" aria-current="true" title="English">EN</span></div>
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#Telephone-game-and-lossy-compression"><span class="nav-number">1.</span> <span class="nav-text">Telephone game and lossy compression</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#How-enterprises-end-up-sprouting-piles-of-subagents"><span class="nav-number">2.</span> <span class="nav-text">How enterprises end up sprouting piles of subagents</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Why-you-can-put-them-back-now"><span class="nav-number">3.</span> <span class="nav-text">Why you can put them back now</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Don%E2%80%99t-overcorrect-three-cases-that-still-warrant-splitting"><span class="nav-number">4.</span> <span class="nav-text">Don’t overcorrect: three cases that still warrant splitting</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#How-to-walk-it-back-safely"><span class="nav-number">5.</span> <span class="nav-text">How to walk it back safely</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#The-real-friction-is-team-ownership-not-code"><span class="nav-number">6.</span> <span class="nav-text">The real friction is team ownership, not code</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#A-few-places-where-I%E2%80%99m-not-completely-sold"><span class="nav-number">7.</span> <span class="nav-text">A few places where I’m not completely sold</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Closing-thought"><span class="nav-number">8.</span> <span class="nav-text">Closing thought</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">Ryan</p>
+  <div class="site-description" itemprop="description">Search. Build. Explore.</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/en/archives/">
+          <span class="site-state-item-count">29</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/en/categories/">
+        <span class="site-state-item-count">12</span>
+        <span class="site-state-item-name">categories</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/en/tags/">
+        <span class="site-state-item-count">47</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/ryanmeowy" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;ryanmeowy" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:ryanxys@gmail.com" title="E-Mail → mailto:ryanxys@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://ryanyang.cn/en/2026/11/01/put-the-subagent-back-in-the-main-loop/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Ryan">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Low Gravity">
+      <meta itemprop="description" content="Search. Build. Explore.">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Put the Subagent Back in the Main Loop | Low Gravity">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Put the Subagent Back in the Main Loop
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2026-11-01 00:00:00" itemprop="dateCreated datePublished" datetime="2026-11-01T00:00:00+08:00">2026-11-01</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">In</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/en/categories/AI-Engineering/" itemprop="url" rel="index"><span itemprop="name">AI Engineering</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>Last month, I deleted three specialist subagents from an agent app I’m building.</p>
+<p>It wasn’t even to save tokens. Mostly, that orchestrator-plus-three-subagents setup had become exhausting to maintain: every time I added a feature, I had to touch four places at once (the router’s classification rules, the subagent’s own prompt, the main agent’s prompt, and the handoff schema between them).</p>
+<p>After deleting them, I ran our regression suite. Task completion didn’t drop, and end-to-end latency was roughly cut in half. Granted, that was just a quick personal read, not a rigorous A&#x2F;B test.</p>
+<p>Then on October 22, Anthropic’s Applied AI team published <a target="_blank" rel="noopener" href="https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop">Building agents: When to fold subagents into your main agent loop</a>. Reading it felt very familiar: turns out everyone is backing away from the same setup, and they actually brought test data to lay out the math.</p>
+<span id="more"></span>
+
+<h2 id="Telephone-game-and-lossy-compression"><a href="#Telephone-game-and-lossy-compression" class="headerlink" title="Telephone game and lossy compression"></a>Telephone game and lossy compression</h2><p>The core point of Anthropic’s post fits in one sentence: split out fewer subagents, switch context and tools to on-demand loading, and you’ll often get better quality alongside lower cost and latency. (Though that conclusion doesn’t hold universally, and there are a few points I’m not completely sold on.)</p>
+<p>It’s genuinely counterintuitive. When I first started building agent systems, “subagent” was practically synonymous with “decoupling” in my head: carve a messy system into single-responsibility specialists, each owning its own prompt, tools, and boundaries. Clean, right? That’s what thirty years of software engineering taught us to do.</p>
+<p>The problem is that traditional software decomposition assumes modules exchange exact artifacts: function signatures, structured data, explicit interface contracts. Agents pass natural-language summaries to each other. Agent A finishes its part, summarizes a paragraph for Agent B, and B keeps going based on that summary. Every handoff is a round of lossy compression. You have no idea how much signal just vanished. Nothing throws an exception and nothing crashes; the final output just gets a little dumber.</p>
+<p>Anthropic calls this the “telephone game,” and the description fits. The first node receives “the customer says their order status hasn’t updated in two days”; by the time it reaches the third agent, it has shrunk to “customer wants to check order.” The causal link between “past two days” and “status hasn’t updated” evaporated somewhere along the way.</p>
+<h2 id="How-enterprises-end-up-sprouting-piles-of-subagents"><a href="#How-enterprises-end-up-sprouting-piles-of-subagents" class="headerlink" title="How enterprises end up sprouting piles of subagents"></a>How enterprises end up sprouting piles of subagents</h2><p>If handoffs are so lossy, why are enterprise codebases full of subagents? The post’s breakdown of failure modes is sharp, because it’s less about technology and more about org charts.</p>
+<p>Imagine a large company trying to build one unified agent entry point across all its product lines. Different capabilities belong to different teams, so the path of least resistance is obvious: each team wraps its own agent, and a platform team builds an orchestrator on top to stitch everyone together.</p>
+<p>That path is the easiest one to present upward, and it creates problems from day one.</p>
+<p>First, context steadily loses detail across handoffs. Next comes subagent sprawl: every team ships one, until you have hundreds of overlapping modules with no shared standards and nobody owning the boundaries. To compensate for all the context lost in transit, teams start cramming their own rules into the system prompt. Soon those rules contradict each other, and even the voice splits into competing personalities. The post calls this a “Frankenprompt.”</p>
+<p>Evals fracture right alongside it. Each team maintains a private benchmark for its own subtask, pushing up metrics inside its own slice of the system while leadership stares at a pile of inflated local scores trying to make calls. Latency takes an even worse hit: every extra nesting layer means another model call, pure wall-clock time you can barely optimize away.</p>
+<p>The post cites a real customer case: after tearing out a multi-agent framework and collapsing back into a single loop, runtime got twice as fast. That matches my own “roughly half the latency” check.</p>
+<p>It’s Conway’s Law again: agent architectures grow into mirrors of the company org chart. Uncomfortable to hear, sure, but I’ve watched it happen across multiple projects, where system boundaries get drawn along reporting lines instead of context flow.</p>
+<h2 id="Why-you-can-put-them-back-now"><a href="#Why-you-can-put-them-back-now" class="headerlink" title="Why you can put them back now"></a>Why you can put them back now</h2><p>Whether to split out subagents is actually a timestamped question.</p>
+<p>Two years ago, you really couldn’t avoid it. Context windows were tight; stuffing seven or eight domains of knowledge into one agent wrecked attention and triggered bad tool calls. Back then people split out subagents out of necessity, not architectural elegance: the window simply couldn’t fit everything.</p>
+<p>The post lists three variables that make collapsing back into a single loop viable today. I broadly agree, though they don’t carry equal weight.</p>
+<p><strong>First, shared context genuinely raises the ceiling.</strong> On long tasks, when raw outputs from earlier steps sit intact in the same window, the model can connect faint clues between step A and step C on its own. Under a subagent setup, the main agent only holds secondhand summaries, which mostly cuts off cross-step synthesis. I’ve felt this sharply in RAG apps: keeping raw recalled chunks right in context lets the model spot patterns you never explicitly told it to look for.</p>
+<p><strong>Second, progressive disclosure breaks the capacity bottleneck.</strong> This is the most directly reusable idea in the whole post. The mechanism is straightforward: at startup, the agent only sees a compact directory of skills and tools, loading the full instructions only when it actually needs one. What stays resident in context shrinks from “complete domain manuals” down to “a table of contents for domain manuals,” one or two orders of magnitude smaller.</p>
+<p>One number in the post made me pause: by moving skills and tools to on-demand loading, they cut Claude Code’s system prompt by over 80% on newer models.</p>
+<p><strong>Third, and most important in my view: the models themselves got much stronger.</strong> Starting around Opus 4.5, the complexity a model can sustain inside a single loop far exceeds what most engineering teams expect. Newer models know how to track their own progress and double-check their own results; all that rigid orchestration glue we used to hardcode now mostly gets in the way.</p>
+<p>Which means outer harness complexity should <em>shrink</em> as models improve, not grow. The article puts its finger right on it: plenty of times a new model looks underwhelming only because legacy multi-agent routers and handoff protocols have its hands tied behind its back.</p>
+<h2 id="Don’t-overcorrect-three-cases-that-still-warrant-splitting"><a href="#Don’t-overcorrect-three-cases-that-still-warrant-splitting" class="headerlink" title="Don’t overcorrect: three cases that still warrant splitting"></a>Don’t overcorrect: three cases that still warrant splitting</h2><p>Most social-media shares of the article slapped sensational headlines on it, making it sound like “subagents are dead.” The actual post draws three clear criteria, and all three are measurable engineering signals rather than taste:</p>
+<ol>
+<li>A single loop shows measurable performance degradation due to context bloat;</li>
+<li>Multiple subtasks need to run in parallel, and their intermediate context can be thrown away once finished;</li>
+<li>A single agent can no longer pick tools reliably, or system-prompt instructions genuinely conflict and cannot be reconciled.</li>
+</ol>
+<p>They frame this as “splitting along context boundaries”: only spin something out when the work barely needs to talk to the rest of the system and returns a compact final result. If that condition doesn’t hold, splitting by question category or department will almost certainly drag you straight back into the telephone game.</p>
+<h2 id="How-to-walk-it-back-safely"><a href="#How-to-walk-it-back-safely" class="headerlink" title="How to walk it back safely"></a>How to walk it back safely</h2><p>The migration path they lay out is pragmatic; nobody is telling you to rewrite everything from scratch on Monday morning.</p>
+<p>Step one is always building evals. You can’t skip this; even ten golden examples is enough to start. A central team owns end-to-end suite metrics while product teams maintain small eval sets for their own skills. While you’re still on an orchestrator, watch routing accuracy; once folded into the main loop, shift to checking whether the right skill got loaded and the right tool got called.</p>
+<p>When it’s time to make changes, there are three moves, ordered from smallest blast radius to largest:</p>
+<ul>
+<li><strong>Merge</strong>: Least invasive. Look at production traces: if traffic almost always calls A immediately followed by B, they’re already tightly coupled. Just collapse them into one.</li>
+<li><strong>Subagent as a tool</strong>: Leave the existing subagent untouched, and let the main agent invoke it via a tool call so control stays with the main agent. Upside: zero rewrite to get a baseline. Downside: every old flaw remains, including separate prompts to maintain, a lossy summary, and an extra latency hop on every call.</li>
+<li><strong>Fold in</strong>: Biggest surgery. Break the subagent’s prompt into an on-demand skill, expose its APIs as plain tools, move one over at a time, and run before-and-after comparisons on every single move.</li>
+</ul>
+<p>In the “fold in” section, the article calls out a sneaky trap that stuck with me.</p>
+<p>When they tested folding a customer-support example back into the main loop, latency dropped and the aggregate score looked great, yet one legacy test case that used to pass 100% of the time suddenly failed. Digging in, they found the culprit: the main agent already had an order-lookup tool, and once folded together it got “too smart and too efficient.” It checked the order status itself and replied straight to the user, skipping the mandatory handoff to the shipping specialist to pull the “estimated delivery date.”</p>
+<p>That’s the nastiest kind of bug. Nothing crashes and the logs stay clean. The agent simply got more capable, handled the whole thing itself, and skipped a required business-process step. If you only glanced at the aggregate eval score (which might even have ticked up two points), you’d merge that straight to main.</p>
+<p>Even trickier: because model outputs are nondeterministic, this regression only reproduced once every two runs.</p>
+<p>So their rule is firm: before refactoring, turn common production call chains and mandatory business rules into explicit test cases, and <strong>run every test case multiple times</strong>. Looking back at how I deleted those three modules and shipped after running each case once, I just got lucky.</p>
+<h2 id="The-real-friction-is-team-ownership-not-code"><a href="#The-real-friction-is-team-ownership-not-code" class="headerlink" title="The real friction is team ownership, not code"></a>The real friction is team ownership, not code</h2><p>On the surface this guide is about architecture, but the real undercurrent is <strong>team ownership</strong>, and in any real company, changing ownership is ten times harder than changing code.</p>
+<p>Under the old model, every product team ships a standalone agent. That agent is their deliverable, their KPI, their turf.</p>
+<p>Follow the article’s advice, and product teams no longer ship standalone agents; they contribute skills and tools. A small central team guards end-to-end quality and the main system prompt, gating every new skill, tool, and eval before release; product teams still own their skills and assign DRIs to track quality.</p>
+<p>It makes sense technically, but it feels awkward organizationally. Going from “we own an independent agent” to “we contributed a Markdown file and three functions to the main loop” sounds uncomfortably close to being demoted and absorbed.</p>
+<p>Anthropic clearly knows how hard that is to sell, so their answer is to keep skill-maintenance friction as low as possible, even using skills to manage skills. Tools like <code>/skill-creator</code> draft and audit skills automatically, while <code>/skill-doctor</code> tracks how many tokens each skill burns, how often it triggers, and flags zombie skills nobody uses anymore. Whether better tooling actually soothes a product team’s bruised ego is anyone’s guess.</p>
+<p>On tool design specifically, though, two practical ideas are worth adopting right away:<br>First, <strong>cap the tool count</strong>. Once tool definitions climb past 30 to 50, tool-selection accuracy starts slipping, so group tools around <em>user intent</em> instead of blindly mapping one backend API to one tool.<br>Second, <strong>push permission checks inside the tool itself</strong>. Let each tool decide what the current caller can view or modify, returning a plain natural-language error to the model when access is denied. That lets one single loop serve users across permission tiers. We hit this exact problem ourselves: early on, out of laziness, we cloned three separate agents by user role, and then suffered through syncing every business-logic tweak across three copies.</p>
+<h2 id="A-few-places-where-I’m-not-completely-sold"><a href="#A-few-places-where-I’m-not-completely-sold" class="headerlink" title="A few places where I’m not completely sold"></a>A few places where I’m not completely sold</h2><p>As satisfying as the post is, three real-world headaches get brushed past a little too lightly.</p>
+<p><strong>First, it assumes your workload is mostly serial and benefits from shared context.</strong><br>Plenty of real workloads don’t look like that. If your job naturally fans out across a dozen tracks at once (scanning a hundred code files simultaneously, or testing ten independent hypotheses in parallel), then a subagent’s core value is <strong>throughput</strong>, not summarization. The post tosses a brief nod at “research frontier” tasks, barely a sentence. I worry that teams running heavy concurrent workloads will read this, blindly rip out their subagents, and only realize their mistake when production throughput craters.</p>
+<p><strong>Second, progressive disclosure isn’t a free lunch: its hidden tax is trigger rate.</strong><br>Once you break a long prompt into on-demand skills, whether the model picks the right skill at the right moment hinges completely on a few lines of description. You saved context tokens, sure, at the cost of the model occasionally failing to load the skill at all. The post waves at this as “requiring engineering discipline,” yet evaluating whether a description triggers reliably is far murkier than tuning a classic prompt, with no standard metric to borrow. My own crude rule of thumb: <strong>write skill descriptions as “when to use me” (trigger conditions), not “what I am” (feature overview).</strong> The gap in real-world trigger rate between those two is huge.</p>
+<p><strong>Third, and the steepest barrier of all: it makes evals sound way too easy.</strong><br>Every architectural win in the post rests on already having a solid eval suite. Anyone who has tried to build end-to-end task-completion evals inside a tightly coupled internal system (where you can’t easily replay requests or simulate real users) knows how hard that is. Their suggestion is “log timestamps of key events and replay state offline,” which genuinely works, provided you’ve already built full-funnel telemetry across the entire stack.</p>
+<p>To move back to a single loop safely, you first need to measure the system you already have. Building that measurement layer often costs far more engineering effort than deleting a few subagents. I’ve watched too many teams stall right here: everyone agrees on the architectural theory, nobody has a credible eval number to settle the room, and the whole refactor turns into endless arguments.</p>
+<h2 id="Closing-thought"><a href="#Closing-thought" class="headerlink" title="Closing thought"></a>Closing thought</h2><p>The one passage from the entire post worth taping to your monitor sits right at the end:</p>
+<blockquote>
+<p>As models evolve, our understanding of how to best use them and guidance around best practice evolve as well. That makes any one architecture less important than the principle behind it: measure, change one thing at a time, and keep what holds up.</p>
+</blockquote>
+<p>Wait six months for the next generation of models, and the verdict on subagents might flip all over again.</p>
+<p>They also open-sourced a companion toolkit, <a target="_blank" rel="noopener" href="https://github.com/anthropics/single-agent-loop-kit">anthropics&#x2F;single-agent-loop-kit</a>, wiring architecture auditing, baseline runs, merging, folding in, and ongoing health checks into a Claude Code skill that pauses after each step to show results and ask for confirmation before moving on. It even ships with a customer-support sample you can run end-to-end in ten minutes, and setting <code>KIT_MODEL=fake</code> lets you dry-run the whole pipeline without spending a dime.</p>
+<p>Still, as the repo’s own README points out: if you don’t already have legacy subagents sitting around, you don’t need the kit at all. Just build a single loop from scratch and save yourself the trouble.</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/en/tags/Agent/" rel="tag"><i class="fa fa-tag"></i> Agent</a>
+              <a href="/en/tags/Methodology/" rel="tag"><i class="fa fa-tag"></i> Methodology</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/en/2026/09/16/when-you-start-building-your-own-replacement/" rel="prev" title="When You Start Building Your Own Replacement">
+                  <i class="fa fa-angle-left"></i> When You Start Building Your Own Replacement
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/en/2026/11/03/sessions-should-be-an-implementation-detail/" rel="next" title="Sessions Should Be an Implementation Detail">
+                  Sessions Should Be an Implementation Detail <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments giscus-container"><script src="https://giscus.app/client.js" data-repo="ryanmeowy/comments4blog" data-repo-id="R_kgDOK362Uw" data-category="Announcements" data-category-id="DIC_kwDOK362U84DFxo3" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Ryan</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"default"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js","integrity":"sha256-WB7X10vZBI0OOpE2OSfXLvIpQtdyJUayf3zCnjU5Drg="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+  <script src="/js/third-party/fancybox.js"></script>
+
+
+
+  
+
+
+
+
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
+
+</body>
+</html>

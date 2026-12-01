@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.0.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicont.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha256-5eIC48iZUHmSlSUz9XtjRyK2mzQkHScZY1WdMaoz74E=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"ryanyang.cn","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.21.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":true,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="When a single machine runs out of capacity, spreading compute and data across more servers is a natural way to scale. Commodity machines can be added incrementally, failures have a chance of staying l">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What New Problems Appear When You Split One Machine Into Many">
+<meta property="og:url" content="https://ryanyang.cn/en/2021/07/11/what-breaks-when-one-machine-becomes-many/index.html">
+<meta property="og:site_name" content="Low Gravity">
+<meta property="og:description" content="When a single machine runs out of capacity, spreading compute and data across more servers is a natural way to scale. Commodity machines can be added incrementally, failures have a chance of staying l">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2021-07-10T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T15:24:54.351Z">
+<meta property="article:author" content="Ryan">
+<meta property="article:tag" content="CAP">
+<meta property="article:tag" content="Distributed Systems">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://ryanyang.cn/en/2021/07/11/what-breaks-when-one-machine-becomes-many/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://ryanyang.cn/en/2021/07/11/what-breaks-when-one-machine-becomes-many/","path":"/en/2021/07/11/what-breaks-when-one-machine-becomes-many/","title":"What New Problems Appear When You Split One Machine Into Many"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>What New Problems Appear When You Split One Machine Into Many | Low Gravity</title>
+  
+
+
+
+
+
+
+
+<link rel="alternate" hreflang="en" href="https://ryanyang.cn/en/2021/07/11/what-breaks-when-one-machine-becomes-many/">
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2021/07/11/%E6%8A%8A%E4%B8%80%E5%8F%B0%E6%9C%BA%E5%99%A8%E6%8B%86%E6%88%90%E5%BE%88%E5%A4%9A%E5%8F%B0%E4%B9%8B%E5%90%8E%EF%BC%8C%E4%BC%9A%E5%A4%9A%E5%87%BA%E5%93%AA%E4%BA%9B%E9%97%AE%E9%A2%98/">
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Low Gravity</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">Solving problems with algorithms, expressing ideas in code.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/en/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/en/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tags"><a href="/en/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/en/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li><li class="menu-item menu-item-archives"><a href="/en/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archives</a></li>
+  </ul>
+</nav>
+
+
+
+<div class="lang-switch" role="group" aria-label="Language"><a class="lang-switch-item" href="/2021/07/11/把一台机器拆成很多台之后，会多出哪些问题/" hreflang="zh-CN" title="中文">中</a><span class="lang-switch-item is-current" aria-current="true" title="English">EN</span></div>
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#Why-teams-turn-to-horizontal-scaling-once-a-single-machine-hits-its-ceiling"><span class="nav-number">1.</span> <span class="nav-text">Why teams turn to horizontal scaling once a single machine hits its ceiling</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Once-services-are-split-every-call-first-has-to-figure-out-%E2%80%9Cwhere-to-go%E2%80%9D"><span class="nav-number">2.</span> <span class="nav-text">Once services are split, every call first has to figure out “where to go”</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#When-a-remote-call-fails-you-may-never-know-why-on-the-spot"><span class="nav-number">3.</span> <span class="nav-text">When a remote call fails, you may never know why on the spot</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#When-data-outgrows-one-machine-sharding-is-only-step-one"><span class="nav-number">4.</span> <span class="nav-text">When data outgrows one machine, sharding is only step one</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Every-machine-has-a-clock-yet-there-is-no-shared-timeline"><span class="nav-number">5.</span> <span class="nav-text">Every machine has a clock, yet there is no shared timeline</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#When-multiple-nodes-modify-shared-state-coordination-is-unavoidable"><span class="nav-number">6.</span> <span class="nav-text">When multiple nodes modify shared state, coordination is unavoidable</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#CAP-is-about-the-choice-forced-by-a-partition"><span class="nav-number">7.</span> <span class="nav-text">CAP is about the choice forced by a partition</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#After-splitting-old-limits-turn-into-a-set-of-coordination-problems"><span class="nav-number">8.</span> <span class="nav-text">After splitting, old limits turn into a set of coordination problems</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">Ryan</p>
+  <div class="site-description" itemprop="description">Search. Build. Explore.</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/en/archives/">
+          <span class="site-state-item-count">29</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/en/categories/">
+        <span class="site-state-item-count">12</span>
+        <span class="site-state-item-name">categories</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/en/tags/">
+        <span class="site-state-item-count">47</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/ryanmeowy" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;ryanmeowy" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:ryanxys@gmail.com" title="E-Mail → mailto:ryanxys@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://ryanyang.cn/en/2021/07/11/what-breaks-when-one-machine-becomes-many/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Ryan">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Low Gravity">
+      <meta itemprop="description" content="Search. Build. Explore.">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="What New Problems Appear When You Split One Machine Into Many | Low Gravity">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          What New Problems Appear When You Split One Machine Into Many
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2021-07-11 00:00:00" itemprop="dateCreated datePublished" datetime="2021-07-11T00:00:00+08:00">2021-07-11</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">In</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/en/categories/Distributed-Systems/" itemprop="url" rel="index"><span itemprop="name">Distributed Systems</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>When a single machine runs out of capacity, spreading compute and data across more servers is a natural way to scale. Commodity machines can be added incrementally, failures have a chance of staying localized, and you aren’t permanently tied to expensive vertical hardware with hard ceilings.</p>
+<p>Going distributed doesn’t remove complexity, though. It just moves where that complexity shows up. Everything an in-process function call, a local disk, and a single shared clock used to guarantee implicitly now has to be rebuilt over the network: services have to find each other, data has to be sharded and replicated, nodes have to guess whether remote peers are still alive, and everyone has to agree on event ordering and final outcomes.</p>
+<span id="more"></span>
+
+<h2 id="Why-teams-turn-to-horizontal-scaling-once-a-single-machine-hits-its-ceiling"><a href="#Why-teams-turn-to-horizontal-scaling-once-a-single-machine-hits-its-ceiling" class="headerlink" title="Why teams turn to horizontal scaling once a single machine hits its ceiling"></a>Why teams turn to horizontal scaling once a single machine hits its ceiling</h2><p>Distributed systems didn’t start because Moore’s Law slowed down, but flattening single-core gains, growing data volumes, and cheaper commodity servers definitely made horizontal scaling the default move. Compared with constantly upgrading to a bigger box, adding ordinary servers lets you scale in smaller steps and spread replicas across machines, or even data centers, to limit the impact of single points of failure.</p>
+<p>Beyond compute and storage capacity, splitting a system can also buy deployment isolation and clearer team boundaries. Different services can ship on independent schedules, and hot components can scale on their own. Those wins have strings attached: service boundaries have to make sense, deployment automation and observability have to keep up, and the overhead of cross-node communication can’t eat all the gains you split for.</p>
+<p>That’s why “distributed is always cheaper, faster, and easier to iterate on” doesn’t hold. More nodes mean more network hops, more data copies, more failure combinations, and more moving parts to operate. At smaller scale, a single machine or a simpler centralized design is often far more economical. Splitting only pays for its coordination cost once capacity, availability, geography, or organizational boundaries become real constraints.</p>
+<h2 id="Once-services-are-split-every-call-first-has-to-figure-out-“where-to-go”"><a href="#Once-services-are-split-every-call-first-has-to-figure-out-“where-to-go”" class="headerlink" title="Once services are split, every call first has to figure out “where to go”"></a>Once services are split, every call first has to figure out “where to go”</h2><p>Calling a function inside a monolith never requires knowing what address it lives at. Once services are deployed independently, a caller first has to translate a logical service name into a list of reachable instances, then pick a specific IP and port. Service registration&#x2F;discovery and load balancing handle those two steps together.</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Logical service name</span><br><span class="line">    ↓</span><br><span class="line">Service registry returns available instance list</span><br><span class="line">    ↓</span><br><span class="line">Client or proxy selects one instance</span><br><span class="line">    ↓</span><br><span class="line">Send remote call</span><br></pre></td></tr></table></figure>
+
+<p>When a service boots up, it registers its address with a registry and reports health through heartbeats, leases, or a controller. Callers can query on demand or subscribe to instance changes and cache them locally. A registry doesn’t store much data; the tricky part is that state churns constantly, and the discovery path itself must not easily turn into a single point of failure for business traffic.</p>
+<p>People often emphasize availability here, yet “a service registry only needs to be AP” is an oversimplification. Stale instance lists route traffic to dead nodes, and conflicting registration states mess up routing too. In practice, teams usually enforce clear consistency rules on registration writes and mutations, while letting callers fall back to their last known good local cache during brief control-plane hiccups. How fast you evict unhealthy instances, how often you tolerate false positives, and how long you keep caches valid all have to be balanced together.</p>
+<h2 id="When-a-remote-call-fails-you-may-never-know-why-on-the-spot"><a href="#When-a-remote-call-fails-you-may-never-know-why-on-the-spot" class="headerlink" title="When a remote call fails, you may never know why on the spot"></a>When a remote call fails, you may never know why on the spot</h2><p>On a single machine, a function either returns or throws an error. When a network call times out, all the caller knows for sure is that no response arrived in time: the request might never have reached the server, the server might have crashed halfway through, or the work might have succeeded while the reply vanished on the way back. Partial failure, where some nodes break while others keep running, is the most common failure mode in distributed systems.</p>
+<p>Timeouts and retries handle plenty of transient glitches, but retries manufacture duplicate requests. If a payment already went through and the client retries because the response was lost, missing idempotency protection means charging twice. Stable request IDs, result records, and idempotent handling have to be designed alongside retries from the start.</p>
+<p>Retries also need guardrails. Retrying immediately in a tight loop piles extra load onto a struggling downstream service, and many callers retrying in lockstep can trigger a fresh traffic spike. Standard practice is to cap attempt counts and total wait time, add exponential backoff with jitter, and budget retries across the whole call chain rather than letting every layer retry blindly on its own.</p>
+<p>When a downstream service stays unhealthy, fast circuit breaking cuts wasted waiting, graceful degradation gives callers an acceptable fallback response, and rate limiting protects the system from traffic beyond its capacity. Auto-scaling helps with sustained load growth, but metrics collection, scheduling, and instance startup all take time, so it cannot replace timeouts, isolation, and overload protection.</p>
+<h2 id="When-data-outgrows-one-machine-sharding-is-only-step-one"><a href="#When-data-outgrows-one-machine-sharding-is-only-step-one" class="headerlink" title="When data outgrows one machine, sharding is only step one"></a>When data outgrows one machine, sharding is only step one</h2><p>Once data exceeds a single machine’s storage or throughput limit, the first decision is which shard owns each record. Hash sharding spreads keys evenly across nodes and fits point lookups well; range sharding keeps adjacent keys together and works better for range scans. Neither is set-and-forget: adding or removing nodes requires data migration, and skewed access patterns still create hot shards.</p>
+<p>Sharding solves capacity and parallelism, not node failure. If a record lives on only one node, that node going down makes the data unavailable, so you need replication too. Replicas improve fault tolerance and let you spread reads across machines, but from that moment on, the system has to answer harder questions: how many replicas must acknowledge a write, which replicas are allowed to serve reads, and who wins when two nodes accept concurrent updates.</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Data outgrows one box → Sharding    → Migration, hot shards, cross-shard operations</span><br><span class="line">Nodes will fail       → Replication → Replica consistency and leader election</span><br></pre></td></tr></table></figure>
+
+<p>Copying bytes to another machine is the easy part. Keeping all replicas agreed on the same version under failures and concurrent writes is the hard part. Leader-based replication lets a single primary order all writes, at the cost of handling primary failures and failover. Leaderless replication avoids a single leader dependency, but requires Quorums, versioning, or conflict merging. Which model makes sense depends on your read&#x2F;write pattern and how long an inconsistency window the business can live with.</p>
+<h2 id="Every-machine-has-a-clock-yet-there-is-no-shared-timeline"><a href="#Every-machine-has-a-clock-yet-there-is-no-shared-timeline" class="headerlink" title="Every machine has a clock, yet there is no shared timeline"></a>Every machine has a clock, yet there is no shared timeline</h2><p>Physical clocks on different machines drift apart, and clock synchronization only bounds that error within some window. Two log timestamps a few milliseconds apart cannot reliably prove the causal order of two remote events, and a backward clock jump can even make a later event look earlier.</p>
+<p>When you need to express causality, logical clocks step in. Lamport’s <em>happened-before</em> relation treats “event A precedes B in the same process” and “sending a message precedes receiving it” as establishable order; events with no message chain between them may be concurrent, and you don’t force an artificial order using local wall clocks. Logical clocks solve ordering, though they tell you nothing about real-world wall-clock time.</p>
+<p>Spanner shows another path. TrueTime uses GPS receivers and atomic clocks to expose a time interval with bounded uncertainty. Spanner uses those bounds to assign transaction commit timestamps and waits out the uncertainty window when needed to provide external consistency. Here the clock machinery is for transaction ordering and consistency, not for “generating distributed transaction IDs.”</p>
+<p>A distributed ID only needs to be unique within its required scope; typical designs combine a timestamp, node ID, and local sequence number. An ID can be roughly ordered, yet it doesn’t automatically grant transaction atomicity, nor does it prove that two causally unrelated events ought to execute in ID order.</p>
+<h2 id="When-multiple-nodes-modify-shared-state-coordination-is-unavoidable"><a href="#When-multiple-nodes-modify-shared-state-coordination-is-unavoidable" class="headerlink" title="When multiple nodes modify shared state, coordination is unavoidable"></a>When multiple nodes modify shared state, coordination is unavoidable</h2><p>A distributed lock looks like a local mutex moved onto the network, until you have to deal with crashed holders, expiring leases, and old holders waking back up. “Auto-release on timeout” isn’t enough on its own: an old node can resume after a long pause and keep writing even after a new node has acquired the same lock. The standard defense is issuing a monotonically increasing fencing token on each lock grant, so the underlying storage resource rejects writes carrying stale tokens.</p>
+<p>Transactions spanning multiple resources need coordination too. 2PC asks participants whether they can commit and then broadcasts a single commit or abort decision so everyone lands on the same result. Still, if participants are already in the Prepared state when the coordinator becomes unreachable, they may have to wait until recovery information comes back. 3PC, coordinators backed by high-availability logs, and consensus-replicated commit protocols all shrink that window of uncertainty under different failure assumptions.</p>
+<p>Consensus handles another basic problem: when nodes see different messages and failures, how do they still agree on a single value, a leader, or a log sequence? It supports leader election, configuration changes, and replicated logs, at the cost of majorities, terms, durable logging, and crash recovery. Service discovery, distributed transactions, and consensus are related, but you can’t swap one protocol name in for another.</p>
+<h2 id="CAP-is-about-the-choice-forced-by-a-partition"><a href="#CAP-is-about-the-choice-forced-by-a-partition" class="headerlink" title="CAP is about the choice forced by a partition"></a>CAP is about the choice forced by a partition</h2><p>In CAP, consistency means linearizability, availability means every request to a non-failing node eventually gets a response, and partition tolerance means the system keeps running under arbitrary message loss between nodes. The constraint it states is concrete: once a network partition occurs, two disconnected sides cannot simultaneously guarantee linearizability and keep processing every request successfully.</p>
+<p>Real systems can’t guarantee a flawless network, so P isn’t an option you can switch off. Operations that preserve consistency during a partition have to reject or stall requests on any side that cannot verify the latest state. If both sides keep accepting traffic, you must accept temporary divergence and detect and merge conflicts once the network heals. A system can also make different choices for different data and operations, without stamping a single CP or AP label across an entire product.</p>
+<p>That explains the trade-off in service registration and discovery too. Discovery usually prioritizes still finding healthy instances during faults, though stale or wrong routes carry their own cost; permissions, configuration, or leader state often demand stronger consistency. Design decisions come down to comparing the cost of a stale read against the cost of a rejected request.</p>
+<p>ACID and BASE aren’t direct stand-ins for CAP camps either. ACID describes the atomicity, consistency, isolation, and durability properties of transactions; BASE is a set of design patterns leaning toward basic availability, soft state, and eventual consistency. Relational databases can be deployed with varying consistency and availability models, and NoSQL stores can offer linearizable reads or full transactions. Picking a storage engine still comes back to what guarantees each specific operation actually needs.</p>
+<h2 id="After-splitting-old-limits-turn-into-a-set-of-coordination-problems"><a href="#After-splitting-old-limits-turn-into-a-set-of-coordination-problems" class="headerlink" title="After splitting, old limits turn into a set of coordination problems"></a>After splitting, old limits turn into a set of coordination problems</h2><table>
+<thead>
+<tr>
+<th>Problem encountered</th>
+<th>Common mechanisms</th>
+<th>Costs that come with them</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Callers don’t know instance addresses</td>
+<td>Service registry&#x2F;discovery, load balancing, local cache</td>
+<td>Stale state, false health positives, control-plane dependency</td>
+</tr>
+<tr>
+<td>Downstream slows down or partially fails</td>
+<td>Timeouts, idempotent retries, backoff, circuit breaking, degradation, rate limiting</td>
+<td>Duplicate requests, false trips, rejected traffic</td>
+</tr>
+<tr>
+<td>One machine can’t hold all the data</td>
+<td>Hash or range sharding</td>
+<td>Data migration, hot shards, cross-shard operations</td>
+</tr>
+<tr>
+<td>Reads must survive node failures</td>
+<td>Multi-replica setups, primary-replica or Quorums</td>
+<td>Replication lag, conflicts, leader failover</td>
+</tr>
+<tr>
+<td>Need to determine event ordering</td>
+<td>Logical clocks, bounded-uncertainty physical clocks</td>
+<td>Only captures specific orderings; must handle clock uncertainty</td>
+</tr>
+<tr>
+<td>Multiple nodes must reach the same decision</td>
+<td>Transaction protocols, leases, consensus</td>
+<td>Extra messaging, durable logs, blocking or majority requirements</td>
+</tr>
+</tbody></table>
+<p>Before adopting a distributed architecture, write down the exact bottleneck a single machine is hitting and which states genuinely require strong consistency during a failure. Once you start building, request IDs and idempotency, timeouts and retry budgets, shard migration, data recovery, clock skew, and failure drills should all be explicit design choices rather than whatever defaults a framework happens to ship with.</p>
+<p>Distributed systems let you break past single-machine limits and put data and compute where they belong. The trade-off is straightforward: any remote call may end without a clear answer, and any replicated piece of data may temporarily hold multiple versions. Whether the system stays stable depends on whether those uncertain states are recognized, recorded, and built into your recovery path.</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/en/tags/CAP/" rel="tag"><i class="fa fa-tag"></i> CAP</a>
+              <a href="/en/tags/Distributed-Systems/" rel="tag"><i class="fa fa-tag"></i> Distributed Systems</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/en/2021/07/04/distributed-transactions-2pc-3pc-cap-tcc/" rel="prev" title="When One Commit Spans Multiple Services: Trade-offs Across 2PC, 3PC, CAP, and TCC">
+                  <i class="fa fa-angle-left"></i> When One Commit Spans Multiple Services: Trade-offs Across 2PC, 3PC, CAP, and TCC
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/en/2022/04/07/reading-notes-java-memory-model/" rel="next" title="Reading Notes on The Art of Java Concurrency Programming: JMM">
+                  Reading Notes on The Art of Java Concurrency Programming: JMM <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments giscus-container"><script src="https://giscus.app/client.js" data-repo="ryanmeowy/comments4blog" data-repo-id="R_kgDOK362Uw" data-category="Announcements" data-category-id="DIC_kwDOK362U84DFxo3" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Ryan</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"default"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js","integrity":"sha256-WB7X10vZBI0OOpE2OSfXLvIpQtdyJUayf3zCnjU5Drg="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+  <script src="/js/third-party/fancybox.js"></script>
+
+
+
+  
+
+
+
+
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
+
+</body>
+</html>

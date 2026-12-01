@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.0.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicont.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha256-5eIC48iZUHmSlSUz9XtjRyK2mzQkHScZY1WdMaoz74E=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"ryanyang.cn","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.21.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":true,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="When I first started building Anchr, the problem was very concrete: documents kept piling up, and I needed a way to pull information back out and actually put it to use. Folder trees only answer “wher">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Building a Document Knowledge Workbench: From Search to RAG to Agent">
+<meta property="og:url" content="https://ryanyang.cn/en/2026/08/11/building-a-document-knowledge-workbench/index.html">
+<meta property="og:site_name" content="Low Gravity">
+<meta property="og:description" content="When I first started building Anchr, the problem was very concrete: documents kept piling up, and I needed a way to pull information back out and actually put it to use. Folder trees only answer “wher">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-08-10T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T15:24:45.618Z">
+<meta property="article:author" content="Ryan">
+<meta property="article:tag" content="Elasticsearch">
+<meta property="article:tag" content="Java">
+<meta property="article:tag" content="RAG">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="Knowledge Base">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://ryanyang.cn/en/2026/08/11/building-a-document-knowledge-workbench/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://ryanyang.cn/en/2026/08/11/building-a-document-knowledge-workbench/","path":"/en/2026/08/11/building-a-document-knowledge-workbench/","title":"Building a Document Knowledge Workbench: From Search to RAG to Agent"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Building a Document Knowledge Workbench: From Search to RAG to Agent | Low Gravity</title>
+  
+
+
+
+
+
+
+
+<link rel="alternate" hreflang="en" href="https://ryanyang.cn/en/2026/08/11/building-a-document-knowledge-workbench/">
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2026/08/11/%E6%88%91%E5%81%9A%E4%BA%86%E4%B8%80%E4%B8%AA%E6%96%87%E6%A1%A3%E7%9F%A5%E8%AF%86%E5%B7%A5%E4%BD%9C%E5%8F%B0%EF%BC%9A%E4%BB%8E%E6%90%9C%E7%B4%A2%E5%88%B0%20RAG%EF%BC%8C%E5%86%8D%E5%88%B0%20Agent/">
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Low Gravity</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">Solving problems with algorithms, expressing ideas in code.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/en/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/en/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tags"><a href="/en/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/en/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li><li class="menu-item menu-item-archives"><a href="/en/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archives</a></li>
+  </ul>
+</nav>
+
+
+
+<div class="lang-switch" role="group" aria-label="Language"><a class="lang-switch-item" href="/2026/08/11/我做了一个文档知识工作台：从搜索到 RAG，再到 Agent/" hreflang="zh-CN" title="中文">中</a><span class="lang-switch-item is-current" aria-current="true" title="English">EN</span></div>
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#First-turn-documents-into-chunks-with-coordinates"><span class="nav-number">1.</span> <span class="nav-text">First, turn documents into chunks with coordinates</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Don%E2%80%99t-touch-the-old-content-until-the-new-index-is-done"><span class="nav-number">2.</span> <span class="nav-text">Don’t touch the old content until the new index is done</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#One-search-has-to-catch-both-exact-wording-and-overall-meaning"><span class="nav-number">3.</span> <span class="nav-text">One search has to catch both exact wording and overall meaning</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Don%E2%80%99t-dump-every-search-hit-straight-into-the-model"><span class="nav-number">4.</span> <span class="nav-text">Don’t dump every search hit straight into the model</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#After-the-model-writes-backend-code-checks-the-output"><span class="nav-number">5.</span> <span class="nav-text">After the model writes, backend code checks the output</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Fixed-RAG%E2%80%99s-open-debts-and-where-the-Agent-begins"><span class="nav-number">6.</span> <span class="nav-text">Fixed RAG’s open debts, and where the Agent begins</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">Ryan</p>
+  <div class="site-description" itemprop="description">Search. Build. Explore.</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/en/archives/">
+          <span class="site-state-item-count">29</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/en/categories/">
+        <span class="site-state-item-count">12</span>
+        <span class="site-state-item-name">categories</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/en/tags/">
+        <span class="site-state-item-count">47</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/ryanmeowy" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;ryanmeowy" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:ryanxys@gmail.com" title="E-Mail → mailto:ryanxys@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://ryanyang.cn/en/2026/08/11/building-a-document-knowledge-workbench/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Ryan">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Low Gravity">
+      <meta itemprop="description" content="Search. Build. Explore.">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Building a Document Knowledge Workbench: From Search to RAG to Agent | Low Gravity">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Building a Document Knowledge Workbench: From Search to RAG to Agent
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2026-08-11 00:00:00" itemprop="dateCreated datePublished" datetime="2026-08-11T00:00:00+08:00">2026-08-11</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">In</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/en/categories/AI-Engineering/" itemprop="url" rel="index"><span itemprop="name">AI Engineering</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>When I first started building Anchr, the problem was very concrete: documents kept piling up, and I needed a way to pull information back out and actually put it to use.</p>
+<p>Folder trees only answer “where did I save that file?”, and built-in full-text search assumes you still remember the exact wording used in the original text. When you only have a few files, that’s fine. Once the collection grows, the daily routine turns into: I remember some document talked about this, I have no idea what the file was named, and I can’t recall how it was phrased.</p>
+<p>So Anchr started with document search. Once search worked, I layered answer generation on top of retrieval. Later still, when single-pass retrieval proved helpless against cross-document investigations, an Agent grew out of it naturally.</p>
+<p>Even though the feature labels evolved from Search to RAG to Agent, the core work underneath has always been the same: <strong>reliably breaking raw documents down into evidence that a model can use and a human can trace straight back to the source.</strong></p>
+<span id="more"></span>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">Raw files</span><br><span class="line">   ↓</span><br><span class="line">Parsing &amp; structure extraction</span><br><span class="line">   ↓</span><br><span class="line">Chunking &amp; embedding</span><br><span class="line">   ↓</span><br><span class="line">Versioned index writes</span><br><span class="line">   ↓</span><br><span class="line">Query rewrite → Multi-way recall → Fusion → Rerank</span><br><span class="line">   ↓</span><br><span class="line">Traceable evidence</span><br><span class="line">   ↓</span><br><span class="line">Model answer → Citation validation → Save &amp; render</span><br></pre></td></tr></table></figure>
+
+<p>This pipeline has one nasty property: <strong>whatever gets lost upstream can never be recovered downstream.</strong></p>
+<p>Lose table structure and page numbers during parsing, and no amount of search precision will reconstruct the scene. Slice a chunk right between a precondition and its conclusion, and the model only sees half a statement. Let old and new index versions mix in the same recall pool, and the smartest reranker on earth can’t tell which one is current. Build one of these systems and you quickly see that most off-target RAG answers have nothing to do with the prompt.</p>
+<p>Technical documentation magnifies every one of these flaws. An engineering statement is usually pinned to a version number, a set of preconditions, and a runtime environment: “enabled by default” might only apply after a major release; “automatic retry” might only hold for idempotent endpoints. Drop a single qualifier upstream, and the model will take real source passages and assemble an answer that sounds airtight while steering you straight into a ditch.</p>
+<h2 id="First-turn-documents-into-chunks-with-coordinates"><a href="#First-turn-documents-into-chunks-with-coordinates" class="headerlink" title="First, turn documents into chunks with coordinates"></a>First, turn documents into chunks with coordinates</h2><p>Users drop in PDFs, Markdown, plain text, or images, but a retrieval system can’t just store a filename next to a giant blob of text. At minimum it has to know which sentences belong to the same paragraph, which page they sit on, what order they appear in, and how figures map to the surrounding text.</p>
+<p>In Anchr, every ingested document goes first to a separately deployed Python sidecar service (<code>anchr-docling</code>) for parsing. The main service submits an async job, polls for status, and collects structured output at the end.</p>
+<p>Funneling everything through one parsing entry point means the rest of the pipeline stops caring about the format differences between “page 3 of a PDF” and “the second H2 heading of a Markdown file.” Downstream only sees a uniform abstraction: text blocks, images, page numbers, heading hierarchy, and coordinates. Format-specific mess gets absorbed at the parsing layer, while the positional structure needed to jump back to the original text survives all the way to the end.</p>
+<p>This matters a lot for PDFs. Markdown and plain text carry reading order natively; a PDF is a layout canvas where text, tables, and diagrams get their meaning from page coordinates. Picture a distributed-transaction spec with a table listing “execution phase, participant state, persistent log, recovery action.” If you scrape text in raw PDF byte-stream order, the recovery action for <code>prepared</code> can easily get concatenated onto <code>committed</code>. Using Docling to restore tables and layout structure while recording page numbers and bounding boxes is step one toward keeping the whole pipeline straight.</p>
+<p>Parsed documents don’t go into the index whole; they get split into a sequence of <code>Segment</code> records. A <code>Segment</code> is Anchr’s atomic unit of search and citation: ordinary paragraphs, OCR text extracted from images, and even original embedded images are each their own <code>Segment</code>, carrying their parent document, page number, sequence index, and coordinates. Content meant for semantic retrieval then runs through an embedding model into vectors.</p>
+<p>Rather than flattening every modality into plain text, I kept them distinct:</p>
+<ul>
+<li>Regular paragraphs get text vectors computed directly from their body text.</li>
+<li>OCR text participates in full-text search.</li>
+<li>If the configured embedding model supports multimodality, original images also retain standalone visual vectors.</li>
+</ul>
+<p>Take a sequence diagram of “coordinator crash recovery” inside a spec doc: it might get pulled in by full-text search via the <code>prepare</code> and <code>commit</code> labels in the diagram, or matched by a multimodal vector based on its interaction topology. Either way, both paths land back on the same coordinates in the same source document.</p>
+<p>Chunking <code>Segment</code>s isn’t something you solve by tuning a single <code>chunk_size</code> either. Slice too fine, and “once a participant enters <code>prepared</code>, it must hold locks and transaction logs” gets severed from “…until it receives the final decision or completes crash recovery,” turning the first half into an unconditional rule with no exit. Slice too coarse, and normal commit, coordinator recovery, and heuristic handling all get mashed into one block, blurring both BM25 and vector similarity.</p>
+<p>My solution was to <strong>separate “search localization” from “context reading.”</strong> Retrieval uses smaller <code>Segment</code>s to pinpoint hits accurately; when a user opens the source preview or a later stage needs surrounding context, the system pulls the adjacent <code>Segment</code>s by sequence index. That’s far more flexible than making retrieval chunks bigger up front, and it lets search, citations, and source previews share one coordinate system.</p>
+<h2 id="Don’t-touch-the-old-content-until-the-new-index-is-done"><a href="#Don’t-touch-the-old-content-until-the-new-index-is-done" class="headerlink" title="Don’t touch the old content until the new index is done"></a>Don’t touch the old content until the new index is done</h2><p>Document parsing, embedding API calls, and Elasticsearch index writes are all slow operations with external dependencies and erratic latency. If the upload endpoint sat synchronously waiting for the whole pipeline to finish, one large PDF or an embedding rate limit would hang the request outright. So in Anchr, ingestion is an async background job. A successful upload means the file hit disk, not that it’s searchable yet.</p>
+<p>Within a single upload batch, each document has its own independent state machine stepping through “parse -&gt; embed -&gt; index.” One broken file never stalls the rest of the batch, and progress bars in the UI map straight onto real pipeline stages.</p>
+<p>Splitting the stages also eliminates opaque “ingestion failed” errors: you know immediately whether Docling couldn’t fetch the source file, parsed empty output, hit an embedding rate limit, or timed out writing to Elasticsearch. Transient blips from Docling or the embedding API get a bounded number of in-process retries; anything that still fails records the exact stage and reason so the user can rerun it from the UI.</p>
+<p>Initial ingestion of a brand-new file is just waiting for the pipeline to finish. The moment you support “re-parse and re-index,” though, you hit a harder concurrency problem: <strong>at what exact second does the old version go offline, and at what exact second does the new version become searchable?</strong></p>
+<p>Suppose a deployment guide changes its runtime requirement from JDK 17 to JDK 21. During re-indexing, if you delete old data before writing the new data, the guide vanishes completely during the rebuild window. If you overwrite in place as you go, a single search can return both “requires JDK 17” and “requires JDK 21” side by side. For a retrieval system, temporarily holding two copies on disk is no big deal; exposing two versions in the same query is a disaster.</p>
+<p>To handle cutover cleanly, Anchr assigns an incrementing index version (<code>generation</code>) to every build job:</p>
+<ol>
+<li>While a rebuild runs, the old version continues serving live search traffic while the new version runs parsing, embedding, and Elasticsearch writes in the background.</li>
+<li>Once Elasticsearch writes finish, the main service doesn’t just trust that “the last request didn’t throw an error”; it verifies that the written document ID, target <code>generation</code>, and expected <code>Segment</code> count all match.</li>
+<li>Right before flipping the switch, it re-checks the document’s current state. If the user deleted the document mid-build, or kicked off an even newer build, this slower job gets discarded, so it never brings deleted or stale data back to life.</li>
+</ol>
+<p>There are no distributed transactions between MySQL and Elasticsearch here. <strong>MySQL is the single source of truth (storing the active <code>generation</code>), and Elasticsearch is just a rebuildable search replica.</strong> At query time, Elasticsearch may return candidate chunks from multiple historical generations, and the main service hard-filters them against MySQL’s active <code>generation</code>, dropping anything that doesn’t match.</p>
+<p>Old versions and debris from aborted builds get swept up later by an async cleanup job. Even if cleanup temporarily falls behind or a few inactive ghost generations linger in Elasticsearch, users never see them. MySQL’s version number is the sole authority on what’s live.</p>
+<h2 id="One-search-has-to-catch-both-exact-wording-and-overall-meaning"><a href="#One-search-has-to-catch-both-exact-wording-and-overall-meaning" class="headerlink" title="One search has to catch both exact wording and overall meaning"></a>One search has to catch both exact wording and overall meaning</h2><p>Before touching the index, step one is locking down the search boundary. Is the user searching across the whole knowledge base, or asking inside one specific technical manual? That scope has to be pinned down first. Downstream query rewriting can only refine <em>what terms to search with</em>. It is never allowed to widen the document scope, or stray material from outside the current context will bleed into the answer.</p>
+<p>Once the scope is locked, we deal with the question itself. People are terse in multi-turn conversations. Say they first ask “Why can PostgreSQL’s Serializable isolation level still abort transactions?”, and immediately follow up with “Does that happen to read-only transactions too?” Search with that second sentence raw and you lose the database, the isolation level, and serialization conflicts altogether. So Anchr rewrites the query using the last few turns of conversation to restore missing context. If the rewriter times out or returns garbage, the system falls back straight to the user’s raw question. Rewriting assists recall; it never overwrites what the user actually asked.</p>
+<p>Next comes multi-way recall. Full-text search and vector retrieval each have clear blind spots:</p>
+<ul>
+<li>A user asks “why does a database proactively roll back a transaction just to preserve serializability?” while the manual says “when read&#x2F;write dependencies could produce non-serializable outcomes, one transaction must be aborted.” Almost zero lexical overlap, same concurrency mechanism. That’s where <strong>vector retrieval</strong> helps.</li>
+<li>Flip it around: <code>SQLSTATE 40001</code>, class names, config keys, or an exact error string like <code>could not serialize access due to read/write dependencies</code> lose precision fast once blurred into a semantic vector. There you need <strong>full-text search</strong> to lock onto exact tokens.</li>
+<li>If multimodal embeddings are enabled, the same query vector also reaches into architecture and sequence diagrams embedded in the docs.</li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Full-text recall    ──┐</span><br><span class="line">Text vector recall  ──┼→ RRF fusion → Active-version filter → Diversification → Rerank</span><br><span class="line">Doc image recall    ──┘</span><br></pre></td></tr></table></figure>
+
+<p>The raw scores from those three recall paths live on incompatible scales; take a weighted sum and whichever path has the widest numeric spread dominates the leaderboard. So Anchr uses <strong>RRF (Reciprocal Rank Fusion)</strong>, ignoring raw scores and combining only each candidate’s rank in its respective list. A <code>Segment</code> that matches an exact error code <em>and</em> ranks high semantically shoots to the top; a result that only shows up in one path doesn’t get crushed just because its scoring scale is smaller.</p>
+<p>After RRF fusion, the order is strict: <strong>active-version filter first, diversification second, Rerank last.</strong></p>
+<p>That ordering matters a lot. Stale chunks from an old version have no business taking up slots, let alone burning reranker compute. Push version filtering to the end, and stale results will fill the candidate window while current content never even makes it to reranking.</p>
+<p>Where diversification happens matters too. Adjacent paragraphs in one long document tend to match together; left unchecked, eight of your Top 10 results can come from the same file. When searching the whole knowledge base, Anchr caps per-document and per-type counts <em>before</em> Rerank to keep slots open for more sources. When the user explicitly scopes a question to a single document, however, the goal flips to “find every relevant passage inside this file,” so diversification gets deferred until <em>after</em> Rerank to avoid pruning contiguous key context too early.</p>
+<p>Rerank only refines an already narrowed candidate pool; it is not a second round of recall. Anything cut upstream by scope, version number, or slot caps cannot be conjured back by the reranker. Final ranking blends the normalized retrieval score with the rerank score; if the rerank service hiccups or times out, the system falls back straight to the RRF ranking so the main pipeline stays up.</p>
+<h2 id="Don’t-dump-every-search-hit-straight-into-the-model"><a href="#Don’t-dump-every-search-hit-straight-into-the-model" class="headerlink" title="Don’t dump every search hit straight into the model"></a>Don’t dump every search hit straight into the model</h2><p>A search results page and an answer-generation model want conflicting things from retrieval.</p>
+<p>Humans scanning search results like to glance over a few document cards and click into the promising ones. A generation model’s context window is limited. Every irrelevant chunk you cram in not only burns tokens, it raises the odds that the model mixes things up, grafting preconditions from document A onto conclusions from document B.</p>
+<p>So at the display layer, Anchr groups ranked <code>Segment</code>s by parent document into cards, surfacing the top matching passages per card. The user sees “which documents are worth opening,” not a wall of fragments from the same file.</p>
+<p>Evidence handed to the fixed RAG generation model gets tightened a second time on top of that: <strong>at most 5 chunks that have real <code>Segment</code> IDs, correspond to displayed cards, and contain substantive text.</strong> Better to hand over less than to dump raw Top-K straight into the prompt. Otherwise duplicate paragraphs, marginal fluff, and conflicting statements from different sections force the model to denoise retrieval output before it can even start writing.</p>
+<p>There’s a hard line for image recall here too: if a visual vector surfaces a relevant architecture diagram, but the diagram has no accompanying text that can actually be cited, it stays on the search card for humans to inspect; it is never handed to the model as grounds for generating a claim. Helping with ranking does not automatically make something admissible evidence.</p>
+<p>When assembling the generation prompt, we feed four clearly labeled pieces: <strong>the user’s original question</strong>, <strong>the rewritten search query</strong>, <strong>the current answer mode</strong>, and <strong>the numbered evidence list</strong>. Showing both the original question and the rewritten query is deliberate: it keeps retrieval-expansion keywords from hijacking the user’s actual intent.</p>
+<p>Before calling the LLM, the backend runs a preflight check: if there isn’t a single citable <code>Segment</code>, or the usable text is too short, or retrieval scores are weak across the board, the system short-circuits directly to “insufficient evidence” without ever calling the generation model. That saves money, prevents the model from hallucinating on thin context, and cleanly separates “the knowledge base genuinely lacks evidence on this” from “the LLM API failed.”</p>
+<h2 id="After-the-model-writes-backend-code-checks-the-output"><a href="#After-the-model-writes-backend-code-checks-the-output" class="headerlink" title="After the model writes, backend code checks the output"></a>After the model writes, backend code checks the output</h2><p>The generation model is required to return structured output with a status code and citation IDs: <code>ANSWERED</code> when evidence is sufficient, <code>NO_EVIDENCE</code> when it isn’t.</p>
+<p>Even when the model returns <code>ANSWERED</code>, the backend treats that response as an unverified draft. Anyone who has worked with LLMs knows they can spit out broken JSON, invent a citation ID out of thin air, or write three paragraphs of claims without a single footnote. Writing “do not fabricate” a hundred times in the prompt won’t cure that; you need hard code validation.</p>
+<p>Anchr’s backend strictly parses the payload. It verifies the status code, checks that every inline citation number in the body falls within the input evidence range (if you feed it evidence 1 through 5 and it cites <code>[7]</code>, it gets rejected immediately), and confirms that factual claims actually carry citations.</p>
+<p>Once validation passes, the backend cleans the output: <strong>only <code>Segment</code>s genuinely cited in the body are kept.</strong> Unused runner-up candidates are never padded into a “References” list to make the output look thorough. Surviving chunks get grouped by document, renumbered, and hydrated with filenames, page numbers, source coordinates, and match reasons. If the model didn’t write a decent citation blurb, the system substitutes the match snippet produced during retrieval instead of making another LLM call just to polish a caption. At this point, the coordinates preserved back in the parsing stage finally turn into clickable source highlights in the frontend.</p>
+<p>There’s a subtle detail with frontend streaming too. The JSON streaming back from the model contains protocol fields like status codes and citation arrays that shouldn’t leak raw onto the user’s screen. As tokens arrive, the server strips out only the body text to stream to the UI. Once generation finishes and post-validation runs, if the finalized, verified text differs from what was streamed, the frontend swaps in the validated final text. Streaming kills the anxiety of staring at a blank screen; post-validation decides whether the answer actually counts.</p>
+<p>Finally, the generated answer, inline citations, result cards, and the complete retrieval trace underneath (what the query was rewritten to, which recall paths fired, what got filtered out) are all persisted alongside the conversation. Refreshing the page never wipes the state; and whenever an answer looks off later, I can walk straight back down the saved trace and see whether query rewriting drifted, recall missed, or version filtering, Rerank, or post-validation killed the right chunk. Store only the final chat message, and a broken RAG pipeline turns into an opaque black box with no audit trail.</p>
+<p>Of course, footnotes only prove which page the model looked at while writing a sentence, not that it understood what it read. PostgreSQL’s docs clearly state that “<code>VACUUM</code> cannot remove dead tuples still visible to any active transaction snapshot,” yet a model summarizing it can still slip into saying “long-running transactions completely block <code>VACUUM</code> from running,” inflating “some old row versions can’t be reclaimed” into “the whole cleanup process stalls.”</p>
+<p>Citations can’t eliminate reading-comprehension drift, but they give the user a door to jump straight back to the source text and check for themselves. At that point, the single-pass fixed RAG loop is finally closed.</p>
+<h2 id="Fixed-RAG’s-open-debts-and-where-the-Agent-begins"><a href="#Fixed-RAG’s-open-debts-and-where-the-Agent-begins" class="headerlink" title="Fixed RAG’s open debts, and where the Agent begins"></a>Fixed RAG’s open debts, and where the Agent begins</h2><p>This fixed pipeline already washes raw documents into coordinate-backed evidence and runs the full path from multi-way recall through fusion, rerank, evidence gating, generation, and citation validation. There are still a few clear engineering debts left to pay down:</p>
+<ul>
+<li>Ingestion jobs don’t yet support resuming from an intermediate stage if the main service restarts mid-flight.</li>
+<li>Multi-way recall, RRF, and Rerank are all wired up, but I still lack a sizable human-labeled evaluation set for offline scoring.</li>
+<li>The boundary between generation failure and insufficient evidence could be drawn more cleanly.</li>
+</ul>
+<p>Those, however, are all refinements <em>inside</em> the single-pass pipeline. What actually pushed me to start building an Agent was a different class of question that no amount of tuning a single search pass can solve.</p>
+<p>The fixed RAG pipeline described here gets exactly one shot at retrieval before it has to answer. Ask “Why doesn’t ordinary PostgreSQL <code>VACUUM</code> usually shrink the table file on disk?” and as long as that one shot pulls up the difference between internal space reuse and OS-level file truncation, the fixed pipeline handles it well.</p>
+<p>Now ask: “Why does replication lag on our PostgreSQL read replica keep climbing?” The bottleneck could be primary WAL shipping, network transfer, standby write&#x2F;flush, replay conflicting on locks with long-running queries, or specific config parameters. You have to take a first shot, see which stage the lag is stuck in, and only then decide whether the next search looks at network throughput or replay lock conflicts. <strong>The moment what you search next depends completely on what you just read, single-pass fixed RAG hits a wall.</strong></p>
+<p>Anchr’s Agent starts right at that wall. It didn’t invent a separate retrieval stack. It reuses the exact recall, version-filtering, and citation-validation foundation above, simply placing that single lookup inside a loop where the model can inspect intermediate results and decide where to dig next.</p>
+<p>How to control call budgets, state transitions, and evidence boundaries once that loop is open is the topic of the next post, <em>When One RAG Pass Isn’t Enough: Iterating on Agent RAG in Anchr</em>.</p>
+<blockquote>
+<p><strong>Source code</strong>: <a target="_blank" rel="noopener" href="https://github.com/ryanmeowy/anchr-app">https://github.com/ryanmeowy/anchr-app</a><br><strong>Web frontend</strong>: <a target="_blank" rel="noopener" href="https://github.com/ryanmeowy/anchr-web">https://github.com/ryanmeowy/anchr-web</a><br><strong>Document parser service</strong>: <a target="_blank" rel="noopener" href="https://github.com/ryanmeowy/anchr-docling">https://github.com/ryanmeowy/anchr-docling</a></p>
+</blockquote>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/en/tags/Elasticsearch/" rel="tag"><i class="fa fa-tag"></i> Elasticsearch</a>
+              <a href="/en/tags/Java/" rel="tag"><i class="fa fa-tag"></i> Java</a>
+              <a href="/en/tags/RAG/" rel="tag"><i class="fa fa-tag"></i> RAG</a>
+              <a href="/en/tags/Agent/" rel="tag"><i class="fa fa-tag"></i> Agent</a>
+              <a href="/en/tags/Knowledge-Base/" rel="tag"><i class="fa fa-tag"></i> Knowledge Base</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/en/2026/08/11/when-one-rag-pass-is-not-enough/" rel="prev" title="When One RAG Pass Isn't Enough: Iterating on Agent RAG in Anchr">
+                  <i class="fa fa-angle-left"></i> When One RAG Pass Isn't Enough: Iterating on Agent RAG in Anchr
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/en/2026/09/15/i-had-to-bury-my-talent-in-yesterday/" rel="next" title="[Repost] I Had to Bury My Talent in Yesterday">
+                  [Repost] I Had to Bury My Talent in Yesterday <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments giscus-container"><script src="https://giscus.app/client.js" data-repo="ryanmeowy/comments4blog" data-repo-id="R_kgDOK362Uw" data-category="Announcements" data-category-id="DIC_kwDOK362U84DFxo3" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Ryan</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"default"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js","integrity":"sha256-WB7X10vZBI0OOpE2OSfXLvIpQtdyJUayf3zCnjU5Drg="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+  <script src="/js/third-party/fancybox.js"></script>
+
+
+
+  
+
+
+
+
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
+
+</body>
+</html>

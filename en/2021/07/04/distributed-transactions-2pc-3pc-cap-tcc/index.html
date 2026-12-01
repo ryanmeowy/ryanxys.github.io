@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.0.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicont.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha256-5eIC48iZUHmSlSUz9XtjRyK2mzQkHScZY1WdMaoz74E=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"ryanyang.cn","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.21.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":true,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="A single-node transaction keeps commit and rollback inside one database. Once an operation crosses a database or service boundary, things change: one node finishes while another stops responding, and">
+<meta property="og:type" content="article">
+<meta property="og:title" content="When One Commit Spans Multiple Services: Trade-offs Across 2PC, 3PC, CAP, and TCC">
+<meta property="og:url" content="https://ryanyang.cn/en/2021/07/04/distributed-transactions-2pc-3pc-cap-tcc/index.html">
+<meta property="og:site_name" content="Low Gravity">
+<meta property="og:description" content="A single-node transaction keeps commit and rollback inside one database. Once an operation crosses a database or service boundary, things change: one node finishes while another stops responding, and">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2021-07-03T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T15:24:51.612Z">
+<meta property="article:author" content="Ryan">
+<meta property="article:tag" content="Distributed Transactions">
+<meta property="article:tag" content="2PC">
+<meta property="article:tag" content="CAP">
+<meta property="article:tag" content="TCC">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://ryanyang.cn/en/2021/07/04/distributed-transactions-2pc-3pc-cap-tcc/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://ryanyang.cn/en/2021/07/04/distributed-transactions-2pc-3pc-cap-tcc/","path":"/en/2021/07/04/distributed-transactions-2pc-3pc-cap-tcc/","title":"When One Commit Spans Multiple Services: Trade-offs Across 2PC, 3PC, CAP, and TCC"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>When One Commit Spans Multiple Services: Trade-offs Across 2PC, 3PC, CAP, and TCC | Low Gravity</title>
+  
+
+
+
+
+
+
+
+<link rel="alternate" hreflang="en" href="https://ryanyang.cn/en/2021/07/04/distributed-transactions-2pc-3pc-cap-tcc/">
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2021/07/04/%E4%B8%80%E6%AC%A1%E6%8F%90%E4%BA%A4%E8%B7%A8%E8%BF%87%E5%A4%9A%E4%B8%AA%E6%9C%8D%E5%8A%A1%E5%90%8E%EF%BC%9A2PC%E3%80%813PC%E3%80%81CAP%20%E4%B8%8E%20TCC%20%E7%9A%84%E5%8F%96%E8%88%8D/">
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Low Gravity</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">Solving problems with algorithms, expressing ideas in code.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/en/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/en/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tags"><a href="/en/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/en/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li><li class="menu-item menu-item-archives"><a href="/en/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archives</a></li>
+  </ul>
+</nav>
+
+
+
+<div class="lang-switch" role="group" aria-label="Language"><a class="lang-switch-item" href="/2021/07/04/一次提交跨过多个服务后：2PC、3PC、CAP 与 TCC 的取舍/" hreflang="zh-CN" title="中文">中</a><span class="lang-switch-item is-current" aria-current="true" title="English">EN</span></div>
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#Once-an-operation-spans-two-nodes-the-problem-isn%E2%80%99t-just-rollback"><span class="nav-number">1.</span> <span class="nav-text">Once an operation spans two nodes, the problem isn’t just rollback</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2PC-trades-two-rounds-of-communication-for-a-single-decision"><span class="nav-number">2.</span> <span class="nav-text">2PC trades two rounds of communication for a single decision</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Why-participants-can%E2%80%99t-just-roll-back-when-the-coordinator-crashes"><span class="nav-number">3.</span> <span class="nav-text">Why participants can’t just roll back when the coordinator crashes</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3PC-adds-a-phase-for-conditional-non-blocking"><span class="nav-number">4.</span> <span class="nav-text">3PC adds a phase for conditional non-blocking</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#CAP-only-forces-a-choice-when-a-partition-happens"><span class="nav-number">5.</span> <span class="nav-text">CAP only forces a choice when a partition happens</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Asynchronous-replication-and-Quorums-don%E2%80%99t-bypass-CAP"><span class="nav-number">6.</span> <span class="nav-text">Asynchronous replication and Quorums don’t bypass CAP</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Why-retrying-alone-isn%E2%80%99t-enough-when-acknowledgments-go-missing"><span class="nav-number">7.</span> <span class="nav-text">Why retrying alone isn’t enough when acknowledgments go missing</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#TCC-moves-two-phase-commit-up-into-business-APIs"><span class="nav-number">8.</span> <span class="nav-text">TCC moves two-phase commit up into business APIs</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#These-models-don%E2%80%99t-operate-at-the-same-layer"><span class="nav-number">9.</span> <span class="nav-text">These models don’t operate at the same layer</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">Ryan</p>
+  <div class="site-description" itemprop="description">Search. Build. Explore.</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/en/archives/">
+          <span class="site-state-item-count">29</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/en/categories/">
+        <span class="site-state-item-count">12</span>
+        <span class="site-state-item-name">categories</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/en/tags/">
+        <span class="site-state-item-count">47</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/ryanmeowy" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;ryanmeowy" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:ryanxys@gmail.com" title="E-Mail → mailto:ryanxys@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://ryanyang.cn/en/2021/07/04/distributed-transactions-2pc-3pc-cap-tcc/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Ryan">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Low Gravity">
+      <meta itemprop="description" content="Search. Build. Explore.">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="When One Commit Spans Multiple Services: Trade-offs Across 2PC, 3PC, CAP, and TCC | Low Gravity">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          When One Commit Spans Multiple Services: Trade-offs Across 2PC, 3PC, CAP, and TCC
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2021-07-04 00:00:00" itemprop="dateCreated datePublished" datetime="2021-07-04T00:00:00+08:00">2021-07-04</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">In</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/en/categories/Distributed-Systems/" itemprop="url" rel="index"><span itemprop="name">Distributed Systems</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>A single-node transaction keeps commit and rollback inside one database. Once an operation crosses a database or service boundary, things change: one node finishes while another stops responding, and the coordinator can’t tell whether the other side failed or its success reply was just delayed. At that point, committing is only part of the problem. You also have to decide whether to wait during a failure, how to resume after recovery, and how to keep retried messages from running the same operation twice.</p>
+<p>2PC, 3PC, and TCC all try to coordinate a commit across nodes, while CAP, asynchronous replication, and Quorums explain why you always have to give something up once a network partition hits. Putting them side by side makes it much easier to tell which mechanisms are solving atomic commit, and which are tuning the boundary between consistency and availability.</p>
+<span id="more"></span>
+
+<h2 id="Once-an-operation-spans-two-nodes-the-problem-isn’t-just-rollback"><a href="#Once-an-operation-spans-two-nodes-the-problem-isn’t-just-rollback" class="headerlink" title="Once an operation spans two nodes, the problem isn’t just rollback"></a>Once an operation spans two nodes, the problem isn’t just rollback</h2><p>Suppose an operation has to update both Node A and Node B. A finishes its local transaction, while B never replies. All A observes is silence: B might have crashed, might still be working, or might have committed just fine with the response lost in transit. If A rolls back unilaterally, B may have already committed. If A goes ahead and commits, B may have never finished.</p>
+<p>A network timeout only tells you that waiting exceeded some limit; it never proves the remote side didn’t execute. So distributed transaction protocols have to solve two problems at once: getting every participant to converge on the same outcome, and keeping each node in a recoverable state while the outcome is still undecided.</p>
+<p>That is what makes distributed transactions harder than local ones. A single database process can no longer guarantee atomicity on its own. Instead, you have to build it out of multiple message rounds, durable state, and crash recovery.</p>
+<h2 id="2PC-trades-two-rounds-of-communication-for-a-single-decision"><a href="#2PC-trades-two-rounds-of-communication-for-a-single-decision" class="headerlink" title="2PC trades two rounds of communication for a single decision"></a>2PC trades two rounds of communication for a single decision</h2><p>Two-Phase Commit (2PC) introduces a coordinator alongside the participants. Instead of assuming everyone can commit, the coordinator collects votes first and broadcasts the global decision second.</p>
+<p>The first phase is usually called Prepare. The coordinator asks every participant whether it can commit. Each participant runs its local checks, writes recoverable transaction state to durable storage, and holds whatever resources it will need to commit. Voting yes is a promise: the participant is ready to commit later and can no longer back out unilaterally.</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Coordinator ── Prepare ──→ Participants A, B, C</span><br><span class="line">Coordinator ←── Yes/No ──  Participants A, B, C</span><br></pre></td></tr></table></figure>
+
+<p>In the second phase, the coordinator tallies the votes. Only if every participant votes yes does the coordinator record a Commit decision and tell everyone to commit. If even one participant votes no or fails to prepare, the coordinator tells everyone to Abort. Once participants finish the second phase, they release the resources held since Prepare.</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">All voted yes:   Coordinator ── Commit ──→ A, B, C</span><br><span class="line">Any voted no:    Coordinator ── Abort  ──→ A, B, C</span><br></pre></td></tr></table></figure>
+
+<p>On the happy path without failures, Prepare and its votes make up one round, and the final decision and its acknowledgments make up another, for two round trips in total. The cost isn’t just network latency: while a participant sits in the Prepared state, it may keep holding locks or other resources until the global outcome arrives.</p>
+<h2 id="Why-participants-can’t-just-roll-back-when-the-coordinator-crashes"><a href="#Why-participants-can’t-just-roll-back-when-the-coordinator-crashes" class="headerlink" title="Why participants can’t just roll back when the coordinator crashes"></a>Why participants can’t just roll back when the coordinator crashes</h2><p>The most awkward spot in 2PC is when a participant has voted yes to Prepare, but hasn’t yet received the phase-two decision. If the coordinator disappears right then, the participant cannot safely roll back on a timeout, because the coordinator might have already decided Commit and sent it to other participants. It cannot safely commit on its own either, because another participant might have voted no in phase one.</p>
+<p>Adding a watchdog or standby node for the coordinator improves recovery, but a standby cannot safely take over just by “asking everyone again.” At a minimum, it needs access to the coordinator’s durable transaction log to check whether a global decision was already written, plus reliable leader failover and fencing so the old and new coordinators don’t run at the same time. Participants likewise need to persist Prepared, Committed, or Aborted states so they can resume unfinished transactions after a restart.</p>
+<p>If the original coordinator’s decision cannot be recovered and another participant is also down or unreachable, the new coordinator lacks the information required to make a safe decision. The remaining participants have no choice but to wait. That is 2PC’s blocking problem. Durable logs and high-availability coordinators shorten recovery in many failure scenarios, but they don’t change the protocol’s basic limit: when information is missing, participants have to wait.</p>
+<h2 id="3PC-adds-a-phase-for-conditional-non-blocking"><a href="#3PC-adds-a-phase-for-conditional-non-blocking" class="headerlink" title="3PC adds a phase for conditional non-blocking"></a>3PC adds a phase for conditional non-blocking</h2><p>Three-Phase Commit (3PC) inserts a PreCommit phase between asking whether participants can commit and executing the final commit. First, the coordinator collects yes votes from everyone; next, it tells everyone to enter PreCommit; only after participants acknowledge PreCommit does the coordinator send the final Commit.</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">CanCommit?      →  PreCommit              →  DoCommit</span><br><span class="line">Collect votes      Propagate commit intent   Execute decision</span><br></pre></td></tr></table></figure>
+
+<p>That extra state gives participants more information. A participant that times out before entering PreCommit can lean toward aborting; one that has already entered PreCommit knows everyone previously agreed to commit. Under crash-failure models with bounded communication delays, nodes can use these states and timeout rules to keep moving forward instead of blocking indefinitely on a dead coordinator.</p>
+<p>Still, 3PC cannot guarantee both atomicity and non-blocking behavior under arbitrary network partitions. Two isolated partitions can act differently based on what each side sees, and if they wait to avoid diverging, blocking comes right back. It also costs an extra round trip compared to 2PC. 3PC is more useful as an example of how an extra layer of shared state reduces blocking than as a fix for every failure mode in 2PC.</p>
+<p>Recovering participants from durable logs isn’t unique to 3PC either. XA resources in 2PC also persist Prepared branches and support recovery scans. What 3PC actually adds is a new protocol state along with timeout-based decision rules tied to it.</p>
+<h2 id="CAP-only-forces-a-choice-when-a-partition-happens"><a href="#CAP-only-forces-a-choice-when-a-partition-happens" class="headerlink" title="CAP only forces a choice when a partition happens"></a>CAP only forces a choice when a partition happens</h2><p>The three terms in CAP have fairly strict definitions:</p>
+<ul>
+<li><strong>Consistency</strong> means linearizability. After a write succeeds, subsequent operations behave as if every request executed against a single, real-time-ordered copy of the data.</li>
+<li><strong>Availability</strong> means every request reaching a non-failing node eventually receives a response. It is about whether requests terminate, not about fixed latency SLAs from everyday monitoring.</li>
+<li><strong>Partition Tolerance</strong> means the system continues operating according to its rules despite arbitrary message loss or network isolation between nodes.</li>
+</ul>
+<p>CAP does not ask you to pick two letters out of three during normal operation. When there is no network partition, consistency and availability can both hold. Only when a partition actually occurs must the two disconnected sides choose between C and A. Keeping linearizability forces a side that cannot confirm the latest state to reject or stall requests, sacrificing availability. Letting both sides keep accepting requests risks creating mutually invisible versions, temporarily giving up linearizability.</p>
+<p>In engineering practice, P isn’t a toggle you can switch off. Network and node faults can never be permanently ruled out, and from an observer’s perspective, a crashed remote node and continuous packet loss to that node can look identical. Conceptually they are different, yet both produce the exact same inability to know the other side’s state.</p>
+<p>Linearizability isn’t the only consistency model either. Sequential consistency requires all operations to form a single global order that preserves each client’s own program order, without requiring that order to match real-world wall-clock time. Eventual consistency lets replicas diverge temporarily, guaranteeing only that they converge once new updates stop and communication resumes. Which constraint you relax determines how much availability and performance headroom you get back.</p>
+<h2 id="Asynchronous-replication-and-Quorums-don’t-bypass-CAP"><a href="#Asynchronous-replication-and-Quorums-don’t-bypass-CAP" class="headerlink" title="Asynchronous replication and Quorums don’t bypass CAP"></a>Asynchronous replication and Quorums don’t bypass CAP</h2><p>The typical asynchronous replication path is straightforward: the primary writes locally, returns to the caller, and propagates the change to replicas afterward. Writes don’t wait on replicas, which cuts latency, but reading from a lagging replica before sync finishes can return stale data. On its own, asynchronous replication cannot provide strongly consistent reads. If multiple isolated nodes accept writes concurrently, you also have to resolve version conflicts.</p>
+<p>Quorums express replica access rules with N, W, and R: N is the total number of replicas, W is the number of replicas that must acknowledge a write, and R is the number that must respond to a read. When <code>R + W &gt; N</code>, the read set overlaps with the most recent successful write set by at least one replica. When you also need to prevent two write sets from being completely disjoint, you typically require <code>W &gt; N / 2</code>.</p>
+<p>Overlapping sets are an important foundation for seeing newer versions, but by themselves they do not establish full linearizability. You still need version comparison, ordering of concurrent writes, failover handling, and conflict resolution. And when a partition strikes, if one side cannot assemble the required W or R replicas, it has to reject requests; if you lower the threshold so both sides keep writing, you accept temporary divergence and reconcile later.</p>
+<p>Dynamo, built with high availability as a primary goal, explicitly gave up consistency under certain failures and relied on object versioning and conflict resolution to converge replicas later. That doesn’t mean Quorums give you all three letters of CAP. What N, R, and W actually do is turn the trade-off among consistency, latency, and availability into a configurable policy.</p>
+<h2 id="Why-retrying-alone-isn’t-enough-when-acknowledgments-go-missing"><a href="#Why-retrying-alone-isn’t-enough-when-acknowledgments-go-missing" class="headerlink" title="Why retrying alone isn’t enough when acknowledgments go missing"></a>Why retrying alone isn’t enough when acknowledgments go missing</h2><p>Uncertainty in distributed transactions echoes the Two Generals’ Problem: over an unreliable channel, a sender can never gain absolute certainty that both sides know the outcome through any finite number of acknowledgments. Resending after a timeout raises the odds of eventual delivery, but it introduces another problem: the previous message might have already run, with only its reply lost.</p>
+<p>That is why retries must be designed alongside idempotency. Every transaction or branch needs a stable unique identifier, and each participant has to record whether it has already processed a given phase. If the same Commit, Cancel, or business request shows up again, it should return the existing result rather than deducting inventory, transferring funds, or releasing resources a second time. The coordinator also has to persist its state so that after a restart it resumes from where it left off instead of starting a brand-new transaction with the same intent.</p>
+<p>Retrying isn’t a guarantee of eventual success either. Permanent faults, business validation errors, and conflicts that can’t be resolved automatically still need timeout termination, alerting, reconciliation, or manual intervention. Idempotency keeps duplicate executions from creating extra side effects, while persistence and recovery let unfinished work survive process restarts. Together they limit the impact of uncertain states.</p>
+<h2 id="TCC-moves-two-phase-commit-up-into-business-APIs"><a href="#TCC-moves-two-phase-commit-up-into-business-APIs" class="headerlink" title="TCC moves two-phase commit up into business APIs"></a>TCC moves two-phase commit up into business APIs</h2><p>Classic 2PC typically coordinates databases and message brokers via the XA protocol. A transaction manager invokes each resource manager’s Prepare, Commit, and Rollback hooks, which works well when every participating resource implements the XA contract. Microservices, on the other hand, mostly compose business logic over RPC, so the coordinator can’t directly control each service’s internal database transaction. TCC responds by turning prepare, commit, and rollback into explicit business APIs.</p>
+<p>TCC stands for Try, Confirm, and Cancel:</p>
+<ul>
+<li><strong>Try</strong> validates business preconditions and reserves resources, such as freezing a credit limit or holding inventory, without completing final consumption.</li>
+<li><strong>Confirm</strong> finalizes use of those reserved resources once every Try succeeds.</li>
+<li><strong>Cancel</strong> releases the reserved resources if any Try fails or the global transaction aborts, returning the service to a clean business state.</li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Try(A) ─┐</span><br><span class="line">Try(B) ─┼→ All succeed → Confirm(A, B, C)</span><br><span class="line">Try(C) ─┘</span><br><span class="line"></span><br><span class="line">Any fails → Cancel(branches whose Try succeeded)</span><br></pre></td></tr></table></figure>
+
+<p>Structurally, TCC is an application-layer two-phase protocol. It doesn’t require XA support from underlying stores, and it lets you define resource-reservation granularity in business terms. The trade-off is that transaction semantics move straight into service code. Every participating service has to implement all three operations and handle idempotency, retries, and recovery for Confirm and Cancel.</p>
+<p>Real implementations also have to guard against two classic timing anomalies. The first is an <strong>empty rollback</strong> (or null cancel): the coordinator never confirmed that Try succeeded, yet sends Cancel after a timeout. The service has to safely record that the branch was canceled without causing bogus side effects for a reservation that never happened. The second is a <strong>hanging Try</strong>: Cancel has already run, and then a delayed Try finally arrives. The service must recognize the transaction is already closed and refuse to reserve resources all over again.</p>
+<p>Phase two in TCC is normally driven by persistent coordinator retries, yet “keep retrying” still needs an operational exit hatch. Branches that cannot finish automatically must surface into alerts, reconciliation jobs, or manual repair flows. TCC turns cross-service transactions into compensatable, recoverable business workflows, but it does not give you database-level isolation for free. What Try reserves, and what other requests are allowed to see, must be explicitly modeled in the business logic.</p>
+<h2 id="These-models-don’t-operate-at-the-same-layer"><a href="#These-models-don’t-operate-at-the-same-layer" class="headerlink" title="These models don’t operate at the same layer"></a>These models don’t operate at the same layer</h2><table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Primary target</th>
+<th>Main advantage</th>
+<th>Cost or boundary you accept</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>XA &#x2F; 2PC</td>
+<td>Databases, message brokers, and other XA-capable resources</td>
+<td>Transaction manager makes a unified commit&#x2F;abort decision</td>
+<td>Prepared state can hold resources; blocks when coordinator state is unavailable</td>
+</tr>
+<tr>
+<td>3PC</td>
+<td>Atomic commit under specific failure and timing assumptions</td>
+<td>PreCommit reduces blocking in certain crash scenarios</td>
+<td>Extra round trip; still cannot guarantee both safety and non-blocking under network partitions</td>
+</tr>
+<tr>
+<td>TCC</td>
+<td>Cross-service business resources</td>
+<td>No XA dependency; business-controlled reservation granularity</td>
+<td>Heavy code intrusion; must handle idempotency, empty rollbacks, hanging Tries, and manual recovery</td>
+</tr>
+<tr>
+<td>Async Replication &#x2F; Quorum</td>
+<td>Multi-replica reads and writes of the same data</td>
+<td>Tunable trade-off among consistency, latency, and availability</td>
+<td>Not cross-resource atomic commit; guarantees depend on read&#x2F;write thresholds and conflict resolution</td>
+</tr>
+</tbody></table>
+<p>Before picking a mechanism, clarify whether your problem is “multiple resources must commit atomically” or “one dataset needs fault tolerance across replicas.” The first is about global transaction decisions; the second is about replica consistency and service behavior during partitions. Mixing the two up leads people to mistake eventually consistent replication for a transaction commit, or to expect 2PC to stay available across a network partition.</p>
+<p>Every distributed transaction runs into the same constraint in the end: a node can only act on its local state and the messages it has received. What protocols can do is persist richer recoverable state, define legal actions after timeouts, and route the genuinely undecidable cases to retries, reconciliation, and human operators. Which model fits a given system starts with the capabilities of the participants, the inconsistency window you can tolerate, how long resources can stay locked, and how you plan to recover when things break.</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/en/tags/Distributed-Transactions/" rel="tag"><i class="fa fa-tag"></i> Distributed Transactions</a>
+              <a href="/en/tags/2PC/" rel="tag"><i class="fa fa-tag"></i> 2PC</a>
+              <a href="/en/tags/CAP/" rel="tag"><i class="fa fa-tag"></i> CAP</a>
+              <a href="/en/tags/TCC/" rel="tag"><i class="fa fa-tag"></i> TCC</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/en/2021/04/13/from-process-per-connection-to-epoll-c10k/" rel="prev" title="From Process-per-Connection to epoll: How I/O Multiplexing Tackles C10K">
+                  <i class="fa fa-angle-left"></i> From Process-per-Connection to epoll: How I/O Multiplexing Tackles C10K
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/en/2021/07/11/what-breaks-when-one-machine-becomes-many/" rel="next" title="What New Problems Appear When You Split One Machine Into Many">
+                  What New Problems Appear When You Split One Machine Into Many <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments giscus-container"><script src="https://giscus.app/client.js" data-repo="ryanmeowy/comments4blog" data-repo-id="R_kgDOK362Uw" data-category="Announcements" data-category-id="DIC_kwDOK362U84DFxo3" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Ryan</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"default"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js","integrity":"sha256-WB7X10vZBI0OOpE2OSfXLvIpQtdyJUayf3zCnjU5Drg="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+  <script src="/js/third-party/fancybox.js"></script>
+
+
+
+  
+
+
+
+
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
+
+</body>
+</html>

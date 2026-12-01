@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.0.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicont.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha256-5eIC48iZUHmSlSUz9XtjRyK2mzQkHScZY1WdMaoz74E=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"ryanyang.cn","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.21.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":true,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="On the evening of October 31, the DeepSeek Harness team published a long essay: Super-agent Design Exploration: Toward More Autonomous Agent Systems. One line from the whole piece stood out to me most">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Sessions Should Be an Implementation Detail">
+<meta property="og:url" content="https://ryanyang.cn/en/2026/11/03/sessions-should-be-an-implementation-detail/index.html">
+<meta property="og:site_name" content="Low Gravity">
+<meta property="og:description" content="On the evening of October 31, the DeepSeek Harness team published a long essay: Super-agent Design Exploration: Toward More Autonomous Agent Systems. One line from the whole piece stood out to me most">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-11-02T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T15:26:47.282Z">
+<meta property="article:author" content="Ryan">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="Cognitive Load">
+<meta property="article:tag" content="AI">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://ryanyang.cn/en/2026/11/03/sessions-should-be-an-implementation-detail/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://ryanyang.cn/en/2026/11/03/sessions-should-be-an-implementation-detail/","path":"/en/2026/11/03/sessions-should-be-an-implementation-detail/","title":"Sessions Should Be an Implementation Detail"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Sessions Should Be an Implementation Detail | Low Gravity</title>
+  
+
+
+
+
+
+
+
+<link rel="alternate" hreflang="en" href="https://ryanyang.cn/en/2026/11/03/sessions-should-be-an-implementation-detail/">
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2026/11/03/%E4%BC%9A%E8%AF%9D%E5%BA%94%E8%AF%A5%E6%98%AF%E5%AE%9E%E7%8E%B0%E7%BB%86%E8%8A%82/">
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Low Gravity</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">Solving problems with algorithms, expressing ideas in code.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/en/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/en/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tags"><a href="/en/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/en/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li><li class="menu-item menu-item-archives"><a href="/en/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archives</a></li>
+  </ul>
+</nav>
+
+
+
+<div class="lang-switch" role="group" aria-label="Language"><a class="lang-switch-item" href="/2026/11/03/会话应该是实现细节/" hreflang="zh-CN" title="中文">中</a><span class="lang-switch-item is-current" aria-current="true" title="English">EN</span></div>
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#What-it-is-actually-optimizing-for"><span class="nav-number">1.</span> <span class="nav-text">What it is actually optimizing for</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#A-Router-that-isn%E2%80%99t-allowed-to-have-Bash"><span class="nav-number">2.</span> <span class="nav-text">A Router that isn’t allowed to have Bash</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#A-comparison-table-more-useful-than-the-architecture-diagram"><span class="nav-number">3.</span> <span class="nav-text">A comparison table more useful than the architecture diagram</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Buying-time-with-tokens-and-the-hidden-risks-that-come-with-it"><span class="nav-number">4.</span> <span class="nav-text">Buying time with tokens, and the hidden risks that come with it</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#An-expanded-security-blast-radius"><span class="nav-number">5.</span> <span class="nav-text">An expanded security blast radius</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#The-table-in-the-repo-docs-most-worth-copying"><span class="nav-number">6.</span> <span class="nav-text">The table in the repo docs most worth copying</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#A-few-reservations"><span class="nav-number">7.</span> <span class="nav-text">A few reservations</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">Ryan</p>
+  <div class="site-description" itemprop="description">Search. Build. Explore.</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/en/archives/">
+          <span class="site-state-item-count">29</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/en/categories/">
+        <span class="site-state-item-count">12</span>
+        <span class="site-state-item-name">categories</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/en/tags/">
+        <span class="site-state-item-count">47</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/ryanmeowy" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;ryanmeowy" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:ryanxys@gmail.com" title="E-Mail → mailto:ryanxys@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://ryanyang.cn/en/2026/11/03/sessions-should-be-an-implementation-detail/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Ryan">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Low Gravity">
+      <meta itemprop="description" content="Search. Build. Explore.">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Sessions Should Be an Implementation Detail | Low Gravity">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Sessions Should Be an Implementation Detail
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2026-11-03 00:00:00" itemprop="dateCreated datePublished" datetime="2026-11-03T00:00:00+08:00">2026-11-03</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">In</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/en/categories/AI-Engineering/" itemprop="url" rel="index"><span itemprop="name">AI Engineering</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>On the evening of October 31, the DeepSeek Harness team published a long essay: <em>Super-agent Design Exploration: Toward More Autonomous Agent Systems</em>.</p>
+<p>One line from the whole piece stood out to me most: <strong>Sessions should be an implementation detail of the system, not a cognitive burden on the user.</strong></p>
+<p>They note that a human can usually only keep track of 3 to 5 active sessions at once. I counted my own daily habits and that matches my experience. By the sixth tab, my brain hits that familiar fog of “I know some task is waiting on CI, and I cannot remember which tab I left it in.”</p>
+<p>They call this a “bottleneck shift”: single-task ceiling is bounded by model capability; multi-task ceiling is bounded by human attention. The first half is industry consensus by now. The second half is the problem this system is trying to solve.</p>
+<span id="more"></span>
+
+<h2 id="What-it-is-actually-optimizing-for"><a href="#What-it-is-actually-optimizing-for" class="headerlink" title="What it is actually optimizing for"></a>What it is actually optimizing for</h2><p>This architecture optimizes for <strong>multi-task throughput</strong>, not single-task cost or latency.</p>
+<p>In late October, Anthropic’s piece on folding subagents back into the main loop spent its entire word count optimizing single-task quality, cost, and latency. DeepSeek’s essay goes almost the opposite direction: they explicitly spend <em>more</em> tokens to buy shorter, steadier overall completion times.</p>
+<p>You can see it right in the benchmark numbers: turn off the “subscription passthrough” mechanism, and cache-read tokens jump from 23.23M to 31.77M (up roughly 37%), while total wall-clock completion time barely budges. That extra spend just saved the Router a few dispatch decisions; the user didn’t get their answer any faster.</p>
+<p>Whether that math pays off depends entirely on your denominator. Divide by “single task,” and Anthropic’s single loop is obviously far cheaper. Divide by “how many parallel threads one person can move forward in a day,” and DeepSeek’s heavyweight scheduler suddenly makes sense.</p>
+<p>That also means its target niche is narrow. If your normal workload is “a few dozen unrelated quick prompts a day,” adopting this is pure self-inflicted pain. What it actually targets is heavy concurrency: twenty things in flight at once, each waiting on CI or Code Review.</p>
+<h2 id="A-Router-that-isn’t-allowed-to-have-Bash"><a href="#A-Router-that-isn’t-allowed-to-have-Bash" class="headerlink" title="A Router that isn’t allowed to have Bash"></a>A Router that isn’t allowed to have Bash</h2><p>A two-tier Orchestrator-plus-Worker architecture isn’t new; it’s everywhere. What stands out is how strictly DeepSeek strips down the Router: it only receives messages and dispatches work, never doing hands-on execution itself. They don’t even give it a Bash tool.</p>
+<p>I love this design. The point isn’t saving compute; it’s flattening the “global ordering point” into a pure control plane. All the messy execution sinks down to Workers, so the Router’s context stays clean: nothing but messages, statuses, and routing decisions, never polluted by walls of shell output. They mention that a lightweight model is plenty for the Router in practice, and that makes sense, since all it does is classify and forward.</p>
+<p>Contrast that with the typical Agent Team pattern: the Team Lead has to understand domain details, decompose subtasks, coordinate teammates at high frequency, and occasionally jump in to write code itself. Its reasoning load is massive, and its context degrades fast. Super-agent’s Router stays sharp because it only manages relationships <em>between</em> tasks and never meddles in how a single task gets broken down.</p>
+<p>One detail here is genuinely counterintuitive: a single long-lived Router session doesn’t bottleneck nearly as easily as you’d expect.</p>
+<p>The reason is straightforward: events arriving while the previous inference turn is still running batch up, get fed in together on the next turn, and process in parallel during the Prefill phase at almost zero marginal cost. They ran a stress test cranking the Trigger rate from 1 per minute up to 40 per minute: average batch size rose from 1.0 to 2.8, per-request latency rose from 2.5s to 3.9s, yet amortized inference time <em>per decision</em> actually dropped from 6.4s to 1.6s.</p>
+<p><strong>The heavier the message backlog, the cheaper each decision gets.</strong> I had to check those numbers twice before it clicked. As long as you don’t blow out the context window or exceed how many events the model can cleanly juggle in one turn, the Router layer absorbs far more throughput than intuition predicts.</p>
+<h2 id="A-comparison-table-more-useful-than-the-architecture-diagram"><a href="#A-comparison-table-more-useful-than-the-architecture-diagram" class="headerlink" title="A comparison table more useful than the architecture diagram"></a>A comparison table more useful than the architecture diagram</h2><p>The four-way comparison table in the post is actually more illuminating than the architecture diagram.</p>
+<p>Look at the “single Session + subagent tool” rows:</p>
+<ul>
+<li>With a <strong>neutral prompt</strong>, across 5 runs the model called a subagent <em>zero</em> times; it tried to handle everything itself, pushing p95 latency to 29.5 minutes;</li>
+<li>With a <strong>prompt encouraging delegation</strong>, it properly delegated in 4 out of 5 runs and sped up noticeably, yet still lost to Super-agent, because on that remaining 1 run the model decided “this looks small enough,” did it inline, and blew out the tail latency.</li>
+</ul>
+<p>DeepSeek’s conclusion is that relying on prompts to make a single session decide when to delegate is unreliable; you have to hardwire the division of labor at the system level with a two-tier architecture.</p>
+<p>Funny enough, the exact same experimental data backs up Anthropic’s post too. “0 out of 5 delegations” shows just how fragile prompt-driven structural decisions are. Both teams diagnosed the same problem and wrote opposite prescriptions: DeepSeek added a rigid architectural layer to enforce delegation, while Anthropic ripped the multi-agent architecture out altogether.</p>
+<p>Both paths rest on the same premise: <strong>models are now strong enough to handle single tasks on their own.</strong> Where they diverge is what they build on top of that premise.</p>
+<p>In engineering practice, though, the two don’t even conflict. A Super-agent Worker can still run subagents inside itself (in the prototype code, Worker subagents directly use Harness’s <code>standard preset</code>). In production, there’s nothing stopping you from using the two-tier architecture on the outside for concurrent scheduling, while folding each Worker’s internals into Anthropic’s clean single loop.</p>
+<h2 id="Buying-time-with-tokens-and-the-hidden-risks-that-come-with-it"><a href="#Buying-time-with-tokens-and-the-hidden-risks-that-come-with-it" class="headerlink" title="Buying time with tokens, and the hidden risks that come with it"></a>Buying time with tokens, and the hidden risks that come with it</h2><p>Across the whole system, “subscription and passthrough” is the one mechanism that actually <em>saves</em> money when turned on.</p>
+<p>The logic is straightforward: sequential messages under the same PR or IM topic naturally form a Thread. Once a Worker subscribes to that Thread, subsequent events pass straight through at the runtime layer instead of knocking on the Router’s door every time to ask “whose job is this?” Latency barely changes, and you save real Router inference cost.</p>
+<p>Push that line of thought one step further and you get their “speculative execution”: a calendar invite arrives, and without waiting for you to ask, the system checks for conflicts and drafts a reply in the background; someone reports a bug in group chat, and it pulls the repo and tries to reproduce it, speaking up <em>only</em> if it confirms a repro and finds a clean fix, and staying silent otherwise.</p>
+<p>It’s a clever design, with two hidden costs underneath:<br>First, all those discarded background attempts that stay silent still burn real tokens, spent entirely on unrequested work nobody ever sees.<br>Second, what counts as “confirmed the bug and the fix is simple enough”? That gating threshold is still just a model making a judgment call.</p>
+<p>Relying on the same model-judged safety net is the <strong>Watchdog</strong> bolted onto the side of the main architecture.</p>
+<p>It’s a separate Session woken up by periodic timer messages. Beyond catching ordinary API failures, it watches every Worker and uses a model to judge whether each one is “making meaningful progress” or “drifting off track,” stepping in forcefully when something looks wrong.</p>
+<p>In real engineering, that’s brutally hard to calibrate. To judge whether a Worker is “making meaningful progress,” the Watchdog has to understand the task itself, yet its context window into that task is limited. If a Worker is taking a slight detour in the right direction, should the Watchdog nudge it or kill it? The post doesn’t go deep here. Both speculative execution and the Watchdog rely on using one nondeterministic model judgment to police another model judgment, and there’s no clean answer to that.</p>
+<h2 id="An-expanded-security-blast-radius"><a href="#An-expanded-security-blast-radius" class="headerlink" title="An expanded security blast radius"></a>An expanded security blast radius</h2><p>Security is the one section the post doesn’t dodge, and reading it is still uncomfortable.</p>
+<p>If the cloud-side Agent Loop is compromised server-side or hit by Prompt Injection, every edge device attached to it is instantly wide open. Even assuming the cloud side is airtight, the moment local secrets or credentials enter the model’s context, normal inference flow can leak them at any time. The team’s long-term vision is an isolation mechanism that lets an Agent use credentials without ever touching the plaintext.</p>
+<p>Until that exists, the risk is very real. Check the open-source prototype’s deployment docs and you’ll see Workers and Router currently run straight under your OS user with <code>danger-full-access</code>, free to invoke binaries along your <code>PATH</code> and read your home directory. All the docs can do for now is advise spinning up a dedicated OS account that holds only the Agent’s credentials.</p>
+<p>Put plainly, this architecture expands the security blast radius from “a single chat window” to “every device this person owns.” And the industry’s current prompt-injection defenses are nowhere near strong enough to support that kind of privilege radius. The authors are honest enough to list it as an open problem, but anyone who falls in love with the diagram and drags it straight into production is going to have a rough time.</p>
+<h2 id="The-table-in-the-repo-docs-most-worth-copying"><a href="#The-table-in-the-repo-docs-most-worth-copying" class="headerlink" title="The table in the repo docs most worth copying"></a>The table in the repo docs most worth copying</h2><p>They also open-sourced a research prototype under the MIT license. The README is refreshingly candid: most of the code was written by a Coding Agent, it doesn’t match the internal version or the full design in the essay, and plenty of features still live only on paper.</p>
+<p>I dug through the repo, and the thing I wanted to copy most wasn’t the architecture code: it was the <strong>Rejected concepts</strong> table at the bottom of <code>docs/001-domain.md</code>. Item by item, it lists what they <em>decided not to build</em> and why:</p>
+<ul>
+<li><strong>No Principal or Membership entities</strong>: humans (users) don’t enter the domain model; they’re just an ordinary attribute on a Trigger.</li>
+<li><strong>No letting Eval schedule delayed events itself</strong>: anything that needs to wait is modeled as a regular Source.</li>
+<li><strong>No 1:1 lock between a Thread and a Ticket</strong>: one discussion thread is allowed to carry multiple independent pieces of work.</li>
+</ul>
+<p>Most engineering docs drown you in “here’s what we designed,” and almost nobody carves out a section for “here are the tempting ideas we killed, and why.” For anyone building next, the second list is worth way more. That rejection table reads like the real evolutionary history of the system.</p>
+<p>Another standout detail is a design principle from <code>docs/000-philosophy.md</code>: <strong>minimize human attention spent, maximize value delivered.</strong> In code, that shows up as a remarkably restrained default: every proactive action initiated by the system runs in <code>observe</code> mode by default, logging “if I were allowed to act, here’s what I would have done” without taking action. That default switch shows more discipline than any architecture diagram.</p>
+<h2 id="A-few-reservations"><a href="#A-few-reservations" class="headerlink" title="A few reservations"></a>A few reservations</h2><p>Three caveats I’m still holding onto:</p>
+<p><strong>First, the benchmark workload is pretty synthetic.</strong> To their credit, they admit this up front. Each test run feeds roughly 300 messages, only about 20 of which are real work requests, and actual coding tasks are swapped out for a mock tool that just burns wall-clock time (their own wording: “based on synthetic workloads and a simplified environment, for preliminary reference only”). That tests concurrent scheduling and noise resistance, not work quality. So that shiny “half the p95 latency of a single Session” number only holds under a burst of simultaneous task streams. Don’t extrapolate it into “multi-agent beats single-agent.”</p>
+<p><strong>Second, the engineering complexity is staggering.</strong> Router, Worker, two-stage filtering, subscription passthrough, Inline &amp; Spill, chained recall, speculative execution, Watchdog, decoupled storage and compute. Pick any single item off that list and it can easily eat months of a small team’s maintenance budget. The post argues that “similar design constraints lead to similar architectural choices,” and I buy that. Flip it around, though: if your actual constraints aren’t anywhere near that severe, bolting on this whole stack is just asking for trouble.</p>
+<p><strong>Third, and most important: this architecture is tightly coupled to today’s model capabilities.</strong> The entire design rests on the assumption that “models can handle single tasks well, but can’t schedule multiple tasks.” What if one or two model generations from now, base models can juggle long-horizon multi-threaded scheduling cleanly inside one context? Then all these carefully engineered scheduling layers turn overnight into the exact rigid scaffolding Anthropic warned about, tying the hands of the next generation of models. DeepSeek didn’t make the wrong call for today’s point in time, but this heavy armor is bolted so tightly to its premise that if the floor shifts, everything above it has to come apart.</p>
+<hr>
+<p>If I keep just one idea from the whole essay, it’s not the two-tier architecture or the p95 numbers. It’s that opening line: <strong>Sessions should be an implementation detail.</strong></p>
+<p>That’s a pure product question, completely independent of what architecture sits underneath: do you want users holding <em>the work itself</em> in their heads, or spending every day trying to remember <em>which chat window they threw that task into</em>?</p>
+<p>Most agent products on the market haven’t even started trying to answer that question yet.</p>
+<p><em>Reference: DeepSeek Harness Team, “Super-agent Design Exploration: Toward More Autonomous Agent Systems” (2026-10-31); open-source prototype <code>deepseek-ai/dsh-superagent-prototype</code> (MIT license, not an official production release).</em></p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/en/tags/Agent/" rel="tag"><i class="fa fa-tag"></i> Agent</a>
+              <a href="/en/tags/Cognitive-Load/" rel="tag"><i class="fa fa-tag"></i> Cognitive Load</a>
+              <a href="/en/tags/AI/" rel="tag"><i class="fa fa-tag"></i> AI</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/en/2026/11/01/put-the-subagent-back-in-the-main-loop/" rel="prev" title="Put the Subagent Back in the Main Loop">
+                  <i class="fa fa-angle-left"></i> Put the Subagent Back in the Main Loop
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/en/2026/11/10/goodbye-to-all-mid-tier-knowledge-work/" rel="next" title="Goodbye to All Mid-Tier Knowledge Work">
+                  Goodbye to All Mid-Tier Knowledge Work <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments giscus-container"><script src="https://giscus.app/client.js" data-repo="ryanmeowy/comments4blog" data-repo-id="R_kgDOK362Uw" data-category="Announcements" data-category-id="DIC_kwDOK362U84DFxo3" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Ryan</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"default"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js","integrity":"sha256-WB7X10vZBI0OOpE2OSfXLvIpQtdyJUayf3zCnjU5Drg="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+  <script src="/js/third-party/fancybox.js"></script>
+
+
+
+  
+
+
+
+
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
+
+</body>
+</html>

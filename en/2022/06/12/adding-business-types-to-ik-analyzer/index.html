@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.0.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicont.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha256-5eIC48iZUHmSlSUz9XtjRyK2mzQkHScZY1WdMaoz74E=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"ryanyang.cn","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.21.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":true,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="IK Analyzer can split a Chinese string into words, but in practice knowing what got segmented isn’t always enough. Given text like &quot;施耐德继电器&quot; (“Schneider relay”), I also wanted the analyzer ou">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Tagging IK Analyzer Tokens with Business Types: A Source Code Modification Log">
+<meta property="og:url" content="https://ryanyang.cn/en/2022/06/12/adding-business-types-to-ik-analyzer/index.html">
+<meta property="og:site_name" content="Low Gravity">
+<meta property="og:description" content="IK Analyzer can split a Chinese string into words, but in practice knowing what got segmented isn’t always enough. Given text like &quot;施耐德继电器&quot; (“Schneider relay”), I also wanted the analyzer ou">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202205082209853.png">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202205082121508.png">
+<meta property="article:published_time" content="2022-06-11T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T15:24:25.161Z">
+<meta property="article:author" content="Ryan">
+<meta property="article:tag" content="Analyzer">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202205082209853.png">
+
+
+<link rel="canonical" href="https://ryanyang.cn/en/2022/06/12/adding-business-types-to-ik-analyzer/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://ryanyang.cn/en/2022/06/12/adding-business-types-to-ik-analyzer/","path":"/en/2022/06/12/adding-business-types-to-ik-analyzer/","title":"Tagging IK Analyzer Tokens with Business Types: A Source Code Modification Log"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Tagging IK Analyzer Tokens with Business Types: A Source Code Modification Log | Low Gravity</title>
+  
+
+
+
+
+
+
+
+<link rel="alternate" hreflang="en" href="https://ryanyang.cn/en/2022/06/12/adding-business-types-to-ik-analyzer/">
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2022/06/12/%E7%BB%99%20IK%20%E5%88%86%E8%AF%8D%E7%BB%93%E6%9E%9C%E5%8A%A0%E4%B8%8A%E4%B8%9A%E5%8A%A1%E7%B1%BB%E5%9E%8B%EF%BC%9A%E4%B8%80%E6%AC%A1%E6%BA%90%E7%A0%81%E6%94%B9%E9%80%A0%E8%AE%B0%E5%BD%95/">
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Low Gravity</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">Solving problems with algorithms, expressing ideas in code.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/en/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/en/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tags"><a href="/en/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/en/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li><li class="menu-item menu-item-archives"><a href="/en/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archives</a></li>
+  </ul>
+</nav>
+
+
+
+<div class="lang-switch" role="group" aria-label="Language"><a class="lang-switch-item" href="/2022/06/12/给 IK 分词结果加上业务类型：一次源码改造记录/" hreflang="zh-CN" title="中文">中</a><span class="lang-switch-item is-current" aria-current="true" title="English">EN</span></div>
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#Extension-dictionaries-recognize-new-words-not-what-they-mean"><span class="nav-number">1.</span> <span class="nav-text">Extension dictionaries recognize new words, not what they mean</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#First-find-out-how-dictionaries-get-into-memory"><span class="nav-number">2.</span> <span class="nav-text">First, find out how dictionaries get into memory</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#With-dictionaries-split-where-do-we-tag-each-token"><span class="nav-number">3.</span> <span class="nav-text">With dictionaries split, where do we tag each token?</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Separate-dictionaries-bring-new-trade-offs"><span class="nav-number">4.</span> <span class="nav-text">Separate dictionaries bring new trade-offs</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Updating-dictionaries-is-harder-than-loading-them-once"><span class="nav-number">5.</span> <span class="nav-text">Updating dictionaries is harder than loading them once</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">Ryan</p>
+  <div class="site-description" itemprop="description">Search. Build. Explore.</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/en/archives/">
+          <span class="site-state-item-count">29</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/en/categories/">
+        <span class="site-state-item-count">12</span>
+        <span class="site-state-item-name">categories</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/en/tags/">
+        <span class="site-state-item-count">47</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/ryanmeowy" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;ryanmeowy" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:ryanxys@gmail.com" title="E-Mail → mailto:ryanxys@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://ryanyang.cn/en/2022/06/12/adding-business-types-to-ik-analyzer/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Ryan">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Low Gravity">
+      <meta itemprop="description" content="Search. Build. Explore.">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Tagging IK Analyzer Tokens with Business Types: A Source Code Modification Log | Low Gravity">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Tagging IK Analyzer Tokens with Business Types: A Source Code Modification Log
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2022-06-12 00:00:00" itemprop="dateCreated datePublished" datetime="2022-06-12T00:00:00+08:00">2022-06-12</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">In</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/en/categories/Databases/" itemprop="url" rel="index"><span itemprop="name">Databases</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>IK Analyzer can split a Chinese string into words, but in practice knowing <em>what</em> got segmented isn’t always enough. Given text like <code>&quot;施耐德继电器&quot;</code> (“Schneider relay”), I also wanted the analyzer output to tell downstream code that <code>施耐德</code> (“Schneider”) is a brand and <code>继电器</code> (“relay”) is a category. When it sees a material number, it should keep that business type too.</p>
+<p>Standard extension dictionaries let IK recognize new words, but they won’t distinguish brands, categories, and material numbers on their own. To fill that gap, I traced IK’s dictionary loading and token emission paths and modified the source code. This note covers only the main path and the parts I actually changed.</p>
+<span id="more"></span>
+
+<h2 id="Extension-dictionaries-recognize-new-words-not-what-they-mean"><a href="#Extension-dictionaries-recognize-new-words-not-what-they-mean" class="headerlink" title="Extension dictionaries recognize new words, not what they mean"></a>Extension dictionaries recognize new words, not what they mean</h2><p>Out of the box, IK supports a main dictionary, extension dictionaries, and stop-word dictionaries. Adding <code>&quot;施耐德&quot;</code> to an extension dictionary makes sure it comes out as a single intact token instead of getting split into meaningless fragments.</p>
+<p>The problem is that all extension terms get merged into the main dictionary. As far as the tokenizer is concerned, <code>&quot;施耐德&quot;</code>, <code>&quot;继电器&quot;</code>, and a material number are all just dictionary hits. Downstream code still has no idea which token is a brand and which one is a category.</p>
+<p>If improving word segmentation were the only goal, an extension dictionary would be plenty. Because this change also needed to keep each term’s business classification, I couldn’t keep dumping every word into the same dictionary trie. Instead, I added separate dictionaries for brands, categories, and material numbers so each class of terms has its own matching entry point.</p>
+<h2 id="First-find-out-how-dictionaries-get-into-memory"><a href="#First-find-out-how-dictionaries-get-into-memory" class="headerlink" title="First, find out how dictionaries get into memory"></a>First, find out how dictionaries get into memory</h2><p>IK’s codebase is fairly sizeable, but the parts relevant to this change are in three areas: configuration, the core segmenter, and dictionary management. Following the calls down, everything lands on <code>Dictionary</code> and <code>DictSegment</code>.</p>
+<p><code>Dictionary</code> reads the configuration and initializes the dictionaries. On first use, the main dictionary, quantifier dictionary, and stop-word dictionary are loaded into memory, and any extension dictionaries declared in the config are written into the main dictionary as well. The terms aren’t stored in a flat list of strings, but in a trie built out of <code>DictSegment</code> nodes.</p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202205082209853.png" alt="image-20220508220918804"></p>
+<p>Taking <code>&quot;施耐德继电器&quot;</code> as an example, matching starts at the character <code>施</code>:</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">施</span><br><span class="line">└── 耐</span><br><span class="line">    └── 德  ← complete term</span><br></pre></td></tr></table></figure>
+
+<p>As long as you walk down the character nodes <code>施</code> → <code>耐</code> → <code>德</code> and the last node is marked as a word ending, you know <code>&quot;施耐德&quot;</code> is a complete term. If you hit a dead end partway through, matching stops.</p>
+<p>One implementation detail is worth keeping in mind. When a node has only a few children, IK stores them in an array; once the count passes a threshold, it moves them into a <code>Map</code>. The array avoids paying <code>HashMap</code> overhead on every tiny branch, while switching to a <code>Map</code> on larger branches keeps lookups from slowing down as children multiply.</p>
+<p>Once that loading path was clear, adding business dictionaries didn’t mean touching the segmentation algorithm itself. I followed the existing pattern: I created separate <code>DictSegment</code> trees for brands, categories, and material numbers, read their dictionary files on startup, and loaded each term into its own trie with <code>fillSegment</code>.</p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202205082121508.png" alt="Custom dictionary files"></p>
+<h2 id="With-dictionaries-split-where-do-we-tag-each-token"><a href="#With-dictionaries-split-where-do-we-tag-each-token" class="headerlink" title="With dictionaries split, where do we tag each token?"></a>With dictionaries split, where do we tag each token?</h2><p>Loading separate business dictionaries only answers where the data lives. Next, before tokens are returned to callers, each token needs to be matched against those dictionaries.</p>
+<p><code>IKSegmenter.next()</code> emits tokens one by one and filters out stop words along the way. At that point, we already have the token’s character boundaries, and we’re right before the result gets handed back to the caller. That made it the right place to plug in business-type tagging: check the brand dictionary first and tag the token as <code>brand</code> on a hit; if it misses, move on to the category dictionary, material-number dictionary, and so on.</p>
+<p>A dictionary lookup produces one of three states:</p>
+<ul>
+<li><code>UNMATCH</code>: the character path does not exist;</li>
+<li><code>MATCH</code>: an exact complete term was matched;</li>
+<li><code>PREFIX</code>: the current characters form the prefix of a longer term, so matching can continue deeper.</li>
+</ul>
+<p>All three states come from the same dictionary trie. After matching the first character, if more characters remain, the lookup continues down the current node. Once it reaches the last character, it marks an exact match or a prefix match depending on whether the node is flagged as a word ending and whether it still has child nodes. For business-type tagging, all we care about is whether we got a complete match.</p>
+<p>The whole change follows this flow:</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">IK emits a token</span><br><span class="line">       ↓</span><br><span class="line">Filter out stop words</span><br><span class="line">       ↓</span><br><span class="line">Match brand, category, and material-number dictionaries in order</span><br><span class="line">       ↓</span><br><span class="line">Write the business type on a hit</span><br><span class="line">       ↓</span><br><span class="line">Return the token</span><br></pre></td></tr></table></figure>
+
+<p>With that in place, tokenizing <code>&quot;施耐德继电器&quot;</code> produces tokens that carry tags like <code>brand</code> and <code>category</code>, not just raw text. Downstream indexing, aggregations, and business rules no longer have to guess what kind of entity a string represents.</p>
+<h2 id="Separate-dictionaries-bring-new-trade-offs"><a href="#Separate-dictionaries-bring-new-trade-offs" class="headerlink" title="Separate dictionaries bring new trade-offs"></a>Separate dictionaries bring new trade-offs</h2><p>Mixing different business terms into the main dictionary makes sure they get segmented intact, at the cost of losing their category at load time. Keeping business terms in separate dictionaries lets IK’s original main dictionary stay focused on segmentation, while the business dictionaries attach classifications during token emission.</p>
+<p>The trade-off is that every emitted token may have to probe multiple tries in sequence. If the number of business dictionaries keeps growing, both the matching order and the extra lookup cost will need a fresh look. An alternative would be storing a type field directly on main-dictionary nodes, though a single word can belong to multiple categories, which complicates dictionary loading and updates as well.</p>
+<p>You also have to settle priority rules between dictionaries up front. If a term appears in both the brand and category dictionaries, deciding whether to stop at the first match or allow multiple types per token directly shapes the downstream data model. Since this implementation matches sequentially, the dictionary order itself becomes a business rule.</p>
+<h2 id="Updating-dictionaries-is-harder-than-loading-them-once"><a href="#Updating-dictionaries-is-harder-than-loading-them-once" class="headerlink" title="Updating dictionaries is harder than loading them once"></a>Updating dictionaries is harder than loading them once</h2><p>Loading dictionary files only at startup works fine when the terms rarely change. If every new brand, category, or material number required a service restart, maintenance would get painful fast, so this change also included dictionary hot reload.</p>
+<p>Hot reload isn’t just a matter of re-reading files from disk. Whether the old dictionary keeps serving queries while the new one loads, when the swap happens, how multiple dictionaries stay consistent with each other, and whether old data stays intact if a reload fails all directly affect live tokenization output. Because that part falls under confidentiality terms for the project’s digital assets, I won’t show the implementation here, only note where the boundary is.</p>
+<p>In the end, this change didn’t alter how IK handles segmentation. The main dictionary still decides which words get recognized, and the separate business dictionaries attach classifications onto the tokens already produced. As more business types get added down the road, the next things to watch are multi-dictionary lookup cost and how to represent type conflicts cleanly.</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/en/tags/Analyzer/" rel="tag"><i class="fa fa-tag"></i> Analyzer</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/en/2022/05/29/how-lucene-analyzers-work/" rel="prev" title="How Lucene Analyzers Work">
+                  <i class="fa fa-angle-left"></i> How Lucene Analyzers Work
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/en/2022/11/07/elasticsearch-custom-scoring/" rel="next" title="Customizing Search Result Scoring in Elasticsearch">
+                  Customizing Search Result Scoring in Elasticsearch <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments giscus-container"><script src="https://giscus.app/client.js" data-repo="ryanmeowy/comments4blog" data-repo-id="R_kgDOK362Uw" data-category="Announcements" data-category-id="DIC_kwDOK362U84DFxo3" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Ryan</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"default"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js","integrity":"sha256-WB7X10vZBI0OOpE2OSfXLvIpQtdyJUayf3zCnjU5Drg="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+  <script src="/js/third-party/fancybox.js"></script>
+
+
+
+  
+
+
+
+
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
+
+</body>
+</html>

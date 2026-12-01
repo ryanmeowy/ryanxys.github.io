@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.0.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicont.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha256-5eIC48iZUHmSlSUz9XtjRyK2mzQkHScZY1WdMaoz74E=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.css" integrity="sha256-gkQVf8UKZgQ0HyuxL/VnacadJ+D2Kox2TCEBuNQg5+w=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"ryanyang.cn","root":"/","images":"/images","scheme":"Mist","darkmode":true,"version":"8.21.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":true,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="A cache sits between the application and the database, holding frequently accessed data so fewer queries hit the database directly. When you keep hot data in fast storage like Redis, repeated requests">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cache Consistency Governance">
+<meta property="og:url" content="https://ryanyang.cn/en/2022/05/10/cache-consistency-governance/index.html">
+<meta property="og:site_name" content="Low Gravity">
+<meta property="og:description" content="A cache sits between the application and the database, holding frequently accessed data so fewer queries hit the database directly. When you keep hot data in fast storage like Redis, repeated requests">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2022/202302191908059.jpg">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2022/202302191909246.jpg">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2022/202302191912621.jpg">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2022/202302191919415.jpg">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202302192116646.jpg">
+<meta property="og:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202302192116922.jpg">
+<meta property="article:published_time" content="2022-05-10T13:54:22.000Z">
+<meta property="article:modified_time" content="2026-12-01T15:24:56.709Z">
+<meta property="article:author" content="Ryan">
+<meta property="article:tag" content="Consistency">
+<meta property="article:tag" content="Caching">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2022/202302191908059.jpg">
+
+
+<link rel="canonical" href="https://ryanyang.cn/en/2022/05/10/cache-consistency-governance/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"en","comments":true,"permalink":"https://ryanyang.cn/en/2022/05/10/cache-consistency-governance/","path":"/en/2022/05/10/cache-consistency-governance/","title":"Cache Consistency Governance"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Cache Consistency Governance | Low Gravity</title>
+  
+
+
+
+
+
+
+
+<link rel="alternate" hreflang="en" href="https://ryanyang.cn/en/2022/05/10/cache-consistency-governance/">
+<link rel="alternate" hreflang="zh-CN" href="https://ryanyang.cn/2022/05/10/%E7%BC%93%E5%AD%98%E4%B8%80%E8%87%B4%E6%80%A7%E6%B2%BB%E7%90%86%E6%96%B9%E6%A1%88/">
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Low Gravity</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">Solving problems with algorithms, expressing ideas in code.</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/en/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/en/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tags"><a href="/en/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/en/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li><li class="menu-item menu-item-archives"><a href="/en/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archives</a></li>
+  </ul>
+</nav>
+
+
+
+<div class="lang-switch" role="group" aria-label="Language"><a class="lang-switch-item" href="/2022/05/10/缓存一致性治理方案/" hreflang="zh-CN" title="中文">中</a><span class="lang-switch-item is-current" aria-current="true" title="English">EN</span></div>
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#Introducing-a-cache"><span class="nav-number">1.</span> <span class="nav-text">Introducing a cache</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Cache-utilization-and-consistency"><span class="nav-number">2.</span> <span class="nav-text">Cache utilization and consistency</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Deleting-the-cache-instead"><span class="nav-number">3.</span> <span class="nav-text">Deleting the cache instead</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Making-sure-both-steps-succeed"><span class="nav-number">4.</span> <span class="nav-text">Making sure both steps succeed</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Replication-lag-and-delayed-double-deletion"><span class="nav-number">5.</span> <span class="nav-text">Replication lag and delayed double deletion</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Strong-consistency"><span class="nav-number">6.</span> <span class="nav-text">Strong consistency</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Summary"><span class="nav-number">7.</span> <span class="nav-text">Summary</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Lessons-learned"><span class="nav-number">8.</span> <span class="nav-text">Lessons learned</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">Ryan</p>
+  <div class="site-description" itemprop="description">Search. Build. Explore.</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/en/archives/">
+          <span class="site-state-item-count">29</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/en/categories/">
+        <span class="site-state-item-count">12</span>
+        <span class="site-state-item-name">categories</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/en/tags/">
+        <span class="site-state-item-count">47</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/ryanmeowy" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;ryanmeowy" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:ryanxys@gmail.com" title="E-Mail → mailto:ryanxys@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="cc-opacity" rel="noopener" target="_blank"><img src="https://cdnjs.cloudflare.com/ajax/libs/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_sa.svg" alt="Creative Commons"></a>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="en">
+    <link itemprop="mainEntityOfPage" href="https://ryanyang.cn/en/2022/05/10/cache-consistency-governance/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Ryan">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Low Gravity">
+      <meta itemprop="description" content="Search. Build. Explore.">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Cache Consistency Governance | Low Gravity">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Cache Consistency Governance
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2022-05-10 21:54:22" itemprop="dateCreated datePublished" datetime="2022-05-10T21:54:22+08:00">2022-05-10</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">In</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/en/categories/Data-Governance/" itemprop="url" rel="index"><span itemprop="name">Data Governance</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>A cache sits between the application and the database, holding frequently accessed data so fewer queries hit the database directly. When you keep hot data in fast storage like Redis, repeated requests are served straight from the cache instead of running the same database query again, which cuts response latency significantly.</p>
+<p>That performance gain comes with a new set of problems, and the biggest one is keeping the cache consistent with the database. Because they are two separate storage systems, updates do not always sync in real time, so the two can drift apart. When that happens, users see stale or wrong data, which hurts both user experience and business decisions.</p>
+<p>So whenever you introduce a cache into a system, keeping it consistent with the database becomes a problem you can’t dodge. You have to trace the exact scenarios that cause divergence and design governance strategies that keep inconsistency rare without throwing away the performance you added the cache for in the first place.</p>
+<span id="more"></span>
+
+<h2 id="Introducing-a-cache"><a href="#Introducing-a-cache" class="headerlink" title="Introducing a cache"></a>Introducing a cache</h2><p>In the simplest case, an early-stage product with light traffic, reads and writes go straight to the database. The architecture looks like this:</p>
+<img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2022/202302191908059.jpg" alt="img" style="zoom:50%;" />
+
+<p>As traffic grows, hitting the database on every request starts causing performance bottlenecks. That’s when a cache enters the picture:</p>
+<img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2022/202302191909246.jpg" alt="img" style="zoom:50%;" />
+
+<p>The usual choice here is Redis (there are other great caching systems too, I just haven’t used them). Once the cache is in place, the immediate question is: how does data get into it?</p>
+<p>One approach is to dump the entire database into the cache with no expiration time, sync changes over via scheduled jobs or DTS, and route all reads to the cache:</p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2022/202302191912621.jpg" alt="img"></p>
+<p>Reads hit the cache directly, so speed is great. The downside is low cache utilization, because the cache fills up with rarely read cold data. And no matter how well you tune your sync pipeline, you’ll never get zero-latency replication, so inconsistency is guaranteed to happen.</p>
+<h2 id="Cache-utilization-and-consistency"><a href="#Cache-utilization-and-consistency" class="headerlink" title="Cache utilization and consistency"></a>Cache utilization and consistency</h2><p>Let’s tackle utilization first. We only want to cache hot data, using a simple flow:</p>
+<ul>
+<li>All writes go to the database.</li>
+<li>Reads check the cache first; on a miss, read from the database.</li>
+<li>Write the result back to the cache with an expiration time (TTL).</li>
+</ul>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2022/202302191919415.jpg" alt="img"></p>
+<p>Over time, cold entries expire and never get rebuilt because nobody queries them. Before long, what remains in the cache is genuinely hot data.</p>
+<p>Now for consistency. Since scheduled jobs and DTS can’t give us zero latency, a write request has to update both the database and the cache. Right away, that raises an ordering question:</p>
+<ol>
+<li>Update the database first, then update the cache.</li>
+<li>Update the cache first, then update the database.</li>
+</ol>
+<p>Because there are two separate steps, step one can succeed while step two fails:</p>
+<ol>
+<li>Database update succeeds, cache update fails: subsequent reads hit the cache and get the old value until the old entry expires and gets rebuilt. To the user, their edit either didn’t take effect or only showed up after a delay.</li>
+<li>Cache update succeeds, database update fails: reads get the new value for a while, then the cache entry expires, gets rebuilt from the database’s old value, and suddenly the user’s change appears to have reverted on its own.</li>
+</ol>
+<p>Set ordering aside for a second and look at concurrency.</p>
+<p>Scenario: two threads, T1 and T2, update the same record at the same time using “update DB first, then update cache.” Here’s what can happen:</p>
+<ol>
+<li>T1 updates DB: <code>x = 1</code></li>
+<li>T2 updates DB: <code>x = 2</code></li>
+<li>T2 updates cache: <code>x = 2</code></li>
+<li>T1 updates cache: <code>x = 1</code></li>
+</ol>
+<p>Final state: DB has <code>x = 2</code>, cache has <code>x = 1</code>. They’re out of sync. “Update cache first, then DB” suffers from the exact same race, so no need to belabor it.</p>
+<p>How do you prevent concurrent updates from stepping on each other? The usual answer is a distributed lock.</p>
+<p>Before updating, a thread has to acquire a lock; only the holder proceeds, while others block or fail and retry.</p>
+<p>Even then, both dual-update patterns hurt cache utilization because every write pushes data into the cache, filling it with cold records. Worse, adding distributed locks to writes consumes machine resources and slows down response times, which goes against why we added a cache in the first place.</p>
+<h2 id="Deleting-the-cache-instead"><a href="#Deleting-the-cache-instead" class="headerlink" title="Deleting the cache instead"></a>Deleting the cache instead</h2><p>Instead of updating the cache, what if we delete it?</p>
+<ol>
+<li>Delete the cache first, then update the database.</li>
+<li>Update the database first, then delete the cache.</li>
+</ol>
+<p>Again, check what happens when step two fails:</p>
+<ol>
+<li>Cache delete succeeds, DB update fails: the next read misses the cache, loads the old value from the DB, and rebuilds the cache. To the user, the edit simply failed.</li>
+<li>DB update succeeds, cache delete fails: reads keep returning the stale cached value until it expires and gets rebuilt. To the user, it looks like the edit failed, and then they refresh a bit later and it suddenly works.</li>
+</ol>
+<p>Now check concurrency. With Option 1 (delete cache, then update DB) under concurrent read&#x2F;write:</p>
+<ol>
+<li>T1 deletes the cache.</li>
+<li>T2 misses the cache, reads the old value <code>x = 1</code> from the DB, and rebuilds the cache.</li>
+<li>T1 updates the DB to <code>x = 2</code>.</li>
+</ol>
+<p>Final state: cache has <code>x = 1</code>, DB has <code>x = 2</code>. Out of sync.</p>
+<p>Now check Option 2 (update DB, then delete cache) under concurrent read&#x2F;write:</p>
+<ol>
+<li><code>x</code> is not currently in the cache.</li>
+<li>T1 reads <code>x = 1</code> from the DB.</li>
+<li>T2 updates the DB to <code>x = 2</code>.</li>
+<li>T2 deletes the cache.</li>
+<li>T1 writes <code>x = 1</code> back into the cache.</li>
+</ol>
+<p>Final state: DB has <code>x = 2</code>, cache has <code>x = 1</code>. They are out of sync, though the odds of hitting this are very low because three things all have to happen at once:</p>
+<ol>
+<li>The cache entry happened to expire right then (step 1).</li>
+<li>A read and a write occur concurrently.</li>
+<li>Updating the DB + deleting the cache (steps 3 and 4) finishes faster than reading the DB + rebuilding the cache (steps 2 and 5).</li>
+</ol>
+<p>In theory, database writes take longer than reads because writes involve locking, so steps 3 and 4 will almost always take longer than steps 2 and 5. That makes Option 2 consistent in the vast majority of cases.</p>
+<h2 id="Making-sure-both-steps-succeed"><a href="#Making-sure-both-steps-succeed" class="headerlink" title="Making sure both steps succeed"></a>Making sure both steps succeed</h2><p>Whether you dual-update or delete the cache, if step two fails, you get inconsistency. Making sure step two eventually succeeds is the real crux of the problem.</p>
+<p>The simplest answer is retrying: when step two fails, retry it. Blind synchronous retries come with two obvious issues, though:</p>
+<ol>
+<li>Retrying immediately will probably just fail again.</li>
+<li>Too many retries tie up application threads.</li>
+</ol>
+<p>Any experienced developer reading this is probably already thinking one word: async.</p>
+<p>For async retries, you could spin up a dedicated retry thread, though I think a message queue (MQ) is cleaner: put the failed delete into the queue and let a dedicated consumer retry until it succeeds. That solves both issues 1 and 2.</p>
+<p>One caveat: bringing in an MQ adds its own failure modes and operational overhead. Whether it’s worth it depends on how strict your consistency requirements really are. There are no silver bullets, only trade-offs.</p>
+<p>With an MQ in the mix, the architecture looks like this:</p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202302192116646.jpg" alt="img"></p>
+<p>Another option is subscribing to the database binlog (for example, using Alibaba’s Canal) and driving cache deletions from there:</p>
+<p><img src="https://ryansimg.oss-cn-shanghai.aliyuncs.com/2021/202302192116922.jpg" alt="img"></p>
+<p>So far, our playbook is: update the DB first, then delete the cache, backed by an MQ or Canal for retries.</p>
+<h2 id="Replication-lag-and-delayed-double-deletion"><a href="#Replication-lag-and-delayed-double-deletion" class="headerlink" title="Replication lag and delayed double deletion"></a>Replication lag and delayed double deletion</h2><p>In “delete cache first, then update DB,” inconsistency happens because a concurrent reader repopulates the cache with stale data. If the writer runs one more delete <em>after</em> that reader rebuilds the cache, consistency is restored.</p>
+<p>And if you run read-write splitting with primary-replica replication lag, even “update DB first, then delete cache” can diverge:</p>
+<ol>
+<li>T1 updates the primary DB to <code>x = 2</code>.</li>
+<li>T1 deletes the cache.</li>
+<li>T2 misses the cache, queries a replica, and gets the stale value <code>x = 1</code>.</li>
+<li>T2 writes <code>x = 1</code> into the cache.</li>
+<li>The replica finally catches up with the primary.</li>
+</ol>
+<p>Final state: DB is <code>2</code>, cache is <code>1</code>. That’s where <strong>delayed double deletion</strong> comes in.</p>
+<p>After the first delete, T1 can sleep briefly and delete the cache key a second time, or publish a delayed message to an MQ so a consumer runs the second delete later.</p>
+<p>Two constraints matter here:</p>
+<ol>
+<li>The sleep or message delay must be longer than primary-replica replication lag.</li>
+<li>It must also be longer than the time T2 takes to query the DB and write back to the cache.</li>
+</ol>
+<p>Under high concurrency, estimating that exact window is tough. In practice, teams pick an empirical value, say 1 to 5 seconds, to push the probability of stale data as low as possible.</p>
+<h2 id="Strong-consistency"><a href="#Strong-consistency" class="headerlink" title="Strong consistency"></a>Strong consistency</h2><p>If you truly want strong consistency, the textbook tools are consensus and commit protocols like 2PC, 3PC, Paxos, or Raft. They are slow, complex, and bring plenty of fault-tolerance headaches of their own.</p>
+<p>Stop and ask the question from the other direction: why did we add a cache in the first place?</p>
+<p>Right: <strong>performance</strong>.</p>
+<p>The moment you decide to put a cache in your system, you sign up to deal with consistency. Performance and consistency sit on opposite ends of a scale; you don’t get to max out both.</p>
+<p>With every pattern we just walked through, as long as other requests can come in before both the database and cache operations finish, someone can observe an intermediate state.</p>
+<p>So if you insist on strict strong consistency, no other request can be allowed through until the entire update finishes.</p>
+<p>You can enforce that with a distributed lock, of course, but the cost can easily wipe out all the speed you gained from adding a cache.</p>
+<p>Once you choose to use a cache, you have to accept some level of inconsistency and focus on driving its probability down as far as practical.</p>
+<p>And don’t forget: cache entries have a TTL. Even when brief inconsistencies slip through, expiration is still there as a fallback, so the data eventually becomes consistent again.</p>
+<h2 id="Summary"><a href="#Summary" class="headerlink" title="Summary"></a>Summary</h2><ol>
+<li>Introduce a cache to speed up response times.</li>
+<li>Once you add a cache, you must address cache-DB consistency, typically via two routes:<ol>
+<li>Dual updates (update both DB and cache).</li>
+<li>Update DB, delete cache.</li>
+</ol>
+</li>
+<li>Dual updates break under concurrency unless you add distributed locks, which eat resources, slow down requests, and contradict why you added a cache.</li>
+<li>“Delete cache, then update DB” suffers from read&#x2F;write races; delayed double deletion mitigates it.</li>
+<li>“Update DB, then delete cache” needs both steps to succeed, so use an MQ or binlog subscription for retries.</li>
+<li>Under read-write splitting with replication lag, even “update DB, then delete cache” can diverge; delayed double deletion mitigates this too.</li>
+</ol>
+<h2 id="Lessons-learned"><a href="#Lessons-learned" class="headerlink" title="Lessons learned"></a>Lessons learned</h2><ol>
+<li>You can’t maximize performance and strong consistency at the same time. For performance, most systems opt for eventual consistency.</li>
+<li>Cache-DB consistency centers on three problems: cache utilization, concurrency races, and making sure both the cache and DB steps succeed.</li>
+<li>Retrying is the standard way to preserve consistency on failure; synchronous retries hurt throughput, so async retries are the usual choice.</li>
+<li>Subscribing to a database’s change log treats the authoritative data source (like MySQL) as the leader replica and turns downstream systems (like Redis or Elasticsearch) into follower replicas, keeping them in sync by replaying the change log.</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/en/tags/Consistency/" rel="tag"><i class="fa fa-tag"></i> Consistency</a>
+              <a href="/en/tags/Caching/" rel="tag"><i class="fa fa-tag"></i> Caching</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/en/2022/04/07/reading-notes-java-memory-model/" rel="prev" title="Reading Notes on The Art of Java Concurrency Programming: JMM">
+                  <i class="fa fa-angle-left"></i> Reading Notes on The Art of Java Concurrency Programming: JMM
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/en/2022/05/29/how-lucene-analyzers-work/" rel="next" title="How Lucene Analyzers Work">
+                  How Lucene Analyzers Work <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments giscus-container"><script src="https://giscus.app/client.js" data-repo="ryanmeowy/comments4blog" data-repo-id="R_kgDOK362Uw" data-category="Announcements" data-category-id="DIC_kwDOK362U84DFxo3" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Ryan</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/mist/" rel="noopener" target="_blank">NexT.Mist</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/5.0.31/fancybox/fancybox.umd.js" integrity="sha256-a+H7FYzJv6oU2hfsfDGM2Ohw/cR9v+hPfxHCLdmCrE8=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"default"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js","integrity":"sha256-WB7X10vZBI0OOpE2OSfXLvIpQtdyJUayf3zCnjU5Drg="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+  <script src="/js/third-party/fancybox.js"></script>
+
+
+
+  
+
+
+
+
+<script>
+(function () {
+  function fixActiveMenu() {
+    var home = document.querySelector('.menu-item-home a');
+    if (!home) return;
+    var here = location.pathname.replace(/index\.html$/, '');
+    var homePath = home.pathname.replace(/index\.html$/, '');
+    if (here !== homePath) home.classList.remove('menu-item-active');
+  }
+  if (document.readyState !== 'loading') fixActiveMenu();
+  document.addEventListener('DOMContentLoaded', fixActiveMenu);
+  window.addEventListener('load', fixActiveMenu);
+})();
+</script>
+
+</body>
+</html>
